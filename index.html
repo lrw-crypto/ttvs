@@ -667,6 +667,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 #start .tiny{font:600 11px var(--f-body);letter-spacing:.12em;color:#b9c6ff;opacity:.8;text-align:center}
 #start .tiny kbd{font:700 10px var(--f-body);color:#dffbff;background:rgba(70,243,255,.12);border:1px solid rgba(70,243,255,.45);border-radius:4px;padding:2px 6px;margin:0 2px}
 
+/* character picker: 11 portraits from the character sheets */
+#start .avatars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+@media (max-width:760px){#start .avatars{grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}}
+.av{width:auto;padding:6px 2px 6px;gap:4px;font:700 11.5px/1.2 var(--f-body);letter-spacing:.04em;position:relative;overflow:hidden}
+.av img{width:56px;height:56px;object-fit:contain;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));transition:transform .25s cubic-bezier(.2,.8,.2,1.6)}
+.av::before{content:"";position:absolute;left:50%;top:8px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:radial-gradient(circle,rgba(70,243,255,.22),transparent 70%);pointer-events:none}
+.av[aria-pressed="true"]::before{background:radial-gradient(circle,rgba(255,79,216,.45),transparent 70%)}
+.av:hover img,.av[aria-pressed="true"] img{transform:scale(1.1) translateY(-2px)}
+#pAva img{width:64px;height:64px;object-fit:contain;display:block;flex:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#9ef8ff,#c9b8ff)}
 @media (max-width:760px){
   #brand h1{font-size:22px}
   #start{overflow:auto}
@@ -1569,7 +1578,7 @@ function makeStudent(o){
     if(o.bottom==='shorts'){ small('legS',()=>new THREE.CylinderGeometry(.05,.048,.22,8),o.skin,lg,0,-.17,0); if(o.socks) small('sock',()=>new THREE.CylinderGeometry(.052,.052,.08,8),'#ffffff',lg,0,-.27,0); }
     else { add(geo('legP',()=>new THREE.CylinderGeometry(.075,.07,.3,8)),BLUE,lg,0,-.15,0); if(o.stripe) small('legStripe',()=>new THREE.BoxGeometry(.02,.28,.03),RED,lg,s*.07,-.15,0); }
     const sh=small('shoe',()=>new THREE.SphereGeometry(.085,10,8),o.shoe==='black'?'#262626':'#ffffff',lg,0,-.33,.04); sh.scale.set(1,.62,1.5);
-    const sb=small('shoeBand',()=>new THREE.TorusGeometry(.07,.016,4,12),o.shoe==='black'?'#ffffff':BLUE,lg,0,-.34,.04); sb.rotation.x=Math.PI/2; sb.scale.set(1,1.5,1); }
+    const sb=small('shoeBand',()=>new THREE.TorusGeometry(.07,.016,4,12),o.shoe==='black'?'#ffffff':'#8fc0ee',lg,0,-.34,.04); sb.rotation.x=Math.PI/2; sb.scale.set(1,1.5,1); }
   // shorts / hips
   if(o.bottom==='shorts'){ add(geo('shorts',()=>new THREE.CylinderGeometry(.17,.21,.17,14)),BLUE,g,0,.4,0); if(o.stripe) for(const s of [-1,1]) small('shStripe',()=>new THREE.BoxGeometry(.025,.16,.04),RED,g,s*.19,.4,0); }
   else add(geo('hips',()=>new THREE.CylinderGeometry(.17,.18,.12,14)),BLUE,g,0,.44,0);
@@ -1582,44 +1591,107 @@ function makeStudent(o){
   for(const s of [-1,1]){ const a=new THREE.Group(); a.position.set(s*.17,.7,0); g.add(a); arms.push(a);
     small('sleeve',()=>new THREE.SphereGeometry(.078,10,8),BLUE,a,s*.03,-.03,0);
     small('arm',()=>new THREE.CapsuleGeometry(.042,.13,3,8),o.skin,a,s*.04,-.15,0);
-    small('hand',()=>new THREE.SphereGeometry(.05,8,6),o.skin,a,s*.045,-.26,0); }
-  // head
+    small('hand',()=>new THREE.SphereGeometry(.05,8,6),o.hand||o.skin,a,s*.045,-.26,0); }
+  // head — humans get hair styles; animal classmates get their own heads (from the character sheets)
   const head=new THREE.Group(); head.position.y=1.08; g.add(head);
-  add(geo('headS',()=>new THREE.SphereGeometry(.36,20,16)),o.skin,head,0,0,0);
-  for(const s of [-1,1]) small('ear',()=>new THREE.SphereGeometry(.06,8,6),o.skin,head,s*.35,-.02,0);
-  const cap=add(geo('hairCap',()=>new THREE.SphereGeometry(.385,20,12,0,Math.PI*2,0,Math.PI*.52)),o.hair,head,0,.03,-.02); cap.rotation.x=-.28;
-  if(o.style==='long'){
-    const back=add(geo('hairBack',()=>new THREE.CapsuleGeometry(.2,.32,4,10)),o.hair,head,0,-.24,-.17); back.scale.set(1.65,1,.7);
-    for(const s of [-1,1]){ const l=add(geo('hairSide',()=>new THREE.CapsuleGeometry(.075,.34,3,8)),o.hair,head,s*.31,-.22,.04); l.rotation.z=s*.08; }
-    const bang=small('bang',()=>new THREE.SphereGeometry(.3,14,8),o.hair,head,0,.2,.17); bang.scale.set(1.15,.42,.72);
-  } else if(o.style==='pony'){
-    const tail=add(geo('ponyTail',()=>new THREE.CapsuleGeometry(.11,.3,4,10)),o.hair,head,.12,-.22,-.3); tail.rotation.set(.5,0,-.25);
-    add(geo('ponyTie',()=>new THREE.SphereGeometry(.07,8,6)),'#2f63d6',head,.06,0,-.33,false);
-    const bang=small('bang',()=>new THREE.SphereGeometry(.3,14,8),o.hair,head,0,.2,.17); bang.scale.set(1.15,.42,.72);
-    for(const s2 of [-1,1]){ const l=add(geo('ponySide',()=>new THREE.CapsuleGeometry(.06,.16,3,8)),o.hair,head,s2*.32,-.08,.06); }
-  } else if(o.style==='spiky'){
-    for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; const sp=small('spike',()=>new THREE.ConeGeometry(.08,.22,6),o.hair,head,Math.cos(a)*.2,.33,Math.sin(a)*.2-.03); sp.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); }
-    const f=small('fringe',()=>new THREE.SphereGeometry(.28,12,8),o.hair,head,0,.2,.2); f.scale.set(1.15,.4,.6);
-  } else {
-    const f=small('fringe',()=>new THREE.SphereGeometry(.28,12,8),o.hair,head,.04,.19,.2); f.scale.set(1.2,.42,.6); f.rotation.z=-.15;
+  const K=o.kind||'human', sk=o.skin;
+  const hs=add(geo('headS',()=>new THREE.SphereGeometry(.36,20,16)),sk,head,0,0,0);
+  const flat=(k,mk,c,x,y,z,sx,sy,sz)=>{ const m=small(k,mk,c,head,x,y,z); m.scale.set(sx,sy,sz); return m; };
+  let eyeZ=.315, mouthY=-.14, mouthZ=.32, mouthR=1;
+  if(K==='human'){
+    for(const s of [-1,1]) small('ear',()=>new THREE.SphereGeometry(.06,8,6),sk,head,s*.35,-.02,0);
+    const cap=add(geo('hairCap',()=>new THREE.SphereGeometry(.385,20,12,0,Math.PI*2,0,Math.PI*.52)),o.hair,head,0,.03,-.02); cap.rotation.x=-.28;
+    if(o.style==='long'){
+      const back=add(geo('hairBack',()=>new THREE.CapsuleGeometry(.2,.42,4,10)),o.hair,head,0,-.3,-.17); back.scale.set(1.45,1,.62);
+      for(const s of [-1,1]){ const l=add(geo('hairSide',()=>new THREE.CapsuleGeometry(.08,.42,3,8)),o.hair,head,s*.31,-.27,.03); l.rotation.z=s*.06; }
+      for(const s of [-1,1]){ const b=flat('bangL',()=>new THREE.SphereGeometry(.2,12,8),o.hair,s*.13,.2,.2,1.1,.5,.7); b.rotation.z=s*-.35; }
+    } else if(o.style==='pony'){ // high ponytail with a light-blue tie, centre-parted fringe
+      add(geo('ponyTie',()=>new THREE.TorusGeometry(.06,.025,6,12)),'#cfe3f7',head,0,.28,-.27,false).rotation.x=1.1;
+      const knot=small('ponyKnot',()=>new THREE.SphereGeometry(.09,10,8),o.hair,head,0,.32,-.3);
+      const tail=add(geo('ponyTail',()=>new THREE.CapsuleGeometry(.1,.38,4,10)),o.hair,head,0,.02,-.44); tail.rotation.x=.22;
+      for(const s of [-1,1]){ const b=flat('bangL',()=>new THREE.SphereGeometry(.2,12,8),o.hair,s*.13,.21,.2,1.1,.45,.7); b.rotation.z=s*-.45;
+        const l=add(geo('ponySide',()=>new THREE.CapsuleGeometry(.045,.2,3,8)),o.hair,head,s*.31,-.1,.08); }
+    } else if(o.style==='messy'){ // chunky game-hero fringe and side tufts
+      const top=flat('mTop',()=>new THREE.SphereGeometry(.34,14,10),o.hair,0,.16,-.02,1.12,.75,1.1);
+      for(let i=0;i<6;i++){ const x=-.25+i*.1; const c=small('mFringe',()=>new THREE.ConeGeometry(.075,.2,6),o.hair,head,x,.17-Math.abs(x)*.25,.29); c.rotation.set(Math.PI-.5,0,x*1.6); }
+      for(const s of [-1,1]){ const t=small('mSide',()=>new THREE.ConeGeometry(.08,.22,6),o.hair,head,s*.34,.06,.05); t.rotation.set(0,0,s*-2.4); }
+    } else if(o.style==='buzz'){ // neat short crop, no fringe
+      cap.scale.set(.985,.96,.985);
+    } else if(o.style==='spiky'){
+      for(let i=0;i<7;i++){ const a=i/7*Math.PI*2; const sp=small('spike',()=>new THREE.ConeGeometry(.08,.22,6),o.hair,head,Math.cos(a)*.2,.33,Math.sin(a)*.2-.03); sp.rotation.set(Math.sin(a)*.6,0,-Math.cos(a)*.6); }
+      flat('fringe',()=>new THREE.SphereGeometry(.28,12,8),o.hair,0,.2,.2,1.15,.4,.6);
+    } else { flat('fringe',()=>new THREE.SphereGeometry(.28,12,8),o.hair,.04,.19,.2,1.2,.42,.6).rotation.z=-.15; }
+  } else if(K==='cat'||K==='shiba'){
+    hs.scale.set(1.1,.98,1);
+    for(const s of [-1,1]){ const e=small('cEar',()=>new THREE.ConeGeometry(.15,.3,4),sk,head,s*.22,.37,-.02); e.rotation.set(0,Math.PI/4,s*-.32);
+      const ei=small('cEarIn',()=>new THREE.ConeGeometry(.09,.2,4),'#f4a7b0',head,s*.215,.355,.05); ei.rotation.set(0,Math.PI/4,s*-.32); }
+    if(K==='cat'){
+      small('cNose',()=>new THREE.SphereGeometry(.03,8,6),'#f08f9c',head,0,-.07,.355);
+      for(const s of [-1,1]) for(let w=0;w<3;w++){ const wh=small('whisk',()=>new THREE.BoxGeometry(.24,.006,.006),'#8a6f62',head,s*.3,-.06-w*.035,.28); wh.rotation.z=s*(w-1)*.18; }
+      mouthY=-.12; mouthZ=.35; mouthR=.55;
+    } else {
+      flat('muzzleW',()=>new THREE.SphereGeometry(.19,14,10),'#fff4e6',0,-.12,.25,1.35,.8,.95);
+      for(const s of [-1,1]){ flat('cheek',()=>new THREE.SphereGeometry(.13,10,8),'#fff4e6',s*.2,-.08,.24,1,.85,.7); small('brow',()=>new THREE.SphereGeometry(.03,8,6),'#fff4e6',head,s*.11,.13,.33); }
+      small('dNose',()=>new THREE.SphereGeometry(.05,8,6),'#1d1d1d',head,0,-.05,.43);
+      mouthY=-.17; mouthZ=.42; mouthR=.75;
+    }
+  } else if(K==='rabbit'){
+    hs.scale.set(1.04,1.02,1);
+    for(const s of [-1,1]){ const e=add(geo('rEar',()=>new THREE.CapsuleGeometry(.075,.36,4,10)),sk,head,s*.13,.55,-.02); e.rotation.z=s*-.12;
+      const ei=small('rEarIn',()=>new THREE.CapsuleGeometry(.045,.28,4,8),'#f4a7b0',head,s*.132,.55,.04); ei.rotation.z=s*-.12; ei.scale.z=.4; }
+    small('rNose',()=>new THREE.SphereGeometry(.032,8,6),'#f08f9c',head,0,-.07,.355);
+    mouthY=-.13; mouthZ=.34; mouthR=.55;
+  } else if(K==='bear'){
+    hs.scale.set(1.1,1,1);
+    for(const s of [-1,1]){ small('bEar',()=>new THREE.SphereGeometry(.11,12,8),sk,head,s*.27,.27,-.02); flat('bEarIn',()=>new THREE.SphereGeometry(.065,10,8),'#e8c9a0',s*.27,.27,.06,1,1,.4);
+      small('brow',()=>new THREE.SphereGeometry(.03,8,6),'#e8c9a0',head,s*.11,.13,.33); }
+    flat('muzzleB',()=>new THREE.SphereGeometry(.17,14,10),'#ecd3ad',0,-.11,.27,1.25,.88,.95);
+    small('dNose',()=>new THREE.SphereGeometry(.05,8,6),'#1d1d1d',head,0,-.04,.43);
+    mouthY=-.16; mouthZ=.42; mouthR=.75;
+  } else if(K==='frog'){
+    hs.scale.set(1.22,.84,1);
+    for(const s of [-1,1]){ small('fBump',()=>new THREE.SphereGeometry(.14,12,10),sk,head,s*.21,.26,.08); small('fEyeW',()=>new THREE.SphereGeometry(.105,12,10),'#ffffff',head,s*.21,.28,.15);
+      small('fPupil',()=>new THREE.SphereGeometry(.065,10,8),'#141414',head,s*.21,.29,.23); small('eyeHi',()=>new THREE.SphereGeometry(.018,6,4),'#ffffff',head,s*.21+.02,.32,.29);
+      small('nostril',()=>new THREE.SphereGeometry(.012,6,4),'#4f7d3a',head,s*.035,.02,.31); }
+    mouthY=-.06; mouthZ=.365; mouthR=2.4;
+  } else if(K==='alien'){ // pointed onion head, green eyes, olive hands
+    hs.scale.set(1.08,1,1);
+    add(geo('alienTip',()=>new THREE.ConeGeometry(.31,.34,20)),sk,head,0,.31,-.01); small('alienTop',()=>new THREE.SphereGeometry(.05,8,6),sk,head,0,.46,-.01);
+    for(const s of [-1,1]){ flat('aIris',()=>new THREE.SphereGeometry(.09,12,10),'#7cc46a',s*.17,0,.32,1,1,.6); small('aPupil',()=>new THREE.SphereGeometry(.05,8,6),'#141414',head,s*.17,0,.37);
+      small('nostril',()=>new THREE.SphereGeometry(.012,6,4),'#b88a1a',head,s*.03,-.07,.355); }
+    small('aMouth',()=>new THREE.BoxGeometry(.16,.012,.01),'#7a5a10',head,0,-.15,.335);
+    mouthR=0;
   }
+  // tails
+  if(K==='cat'){ const t=small('cTail',()=>new THREE.TorusGeometry(.14,.032,6,14,Math.PI*1.3),sk,g,0,.38,-.24); t.rotation.set(0,Math.PI/2,-.6); }
+  if(K==='shiba'||K==='bear'){ small('curlTail',()=>new THREE.TorusGeometry(.075,.042,6,14),sk,g,0,.5,-.24); }
+  if(K==='rabbit') small('puff',()=>new THREE.SphereGeometry(.075,10,8),'#ffffff',g,0,.44,-.2);
   // face: big glossy eyes, glasses, smile, blush
-  for(const s of [-1,1]){ const e=small('eye',()=>new THREE.SphereGeometry(.058,10,8),'#3b2418',head,s*.12,-.01,.315); e.scale.z=.5; small('eyeHi',()=>new THREE.SphereGeometry(.018,6,4),'#ffffff',head,s*.12+.022,.02,.345);
-    const bl=small('blush',()=>new THREE.SphereGeometry(.05,8,6),'#ffa3b5',head,s*.2,-.1,.29); bl.scale.z=.35; }
+  if(K!=='frog'&&K!=='alien') for(const s of [-1,1]){ const e=small('eye',()=>new THREE.SphereGeometry(.058,10,8),'#1f1410',head,s*.12,-.01,eyeZ); e.scale.z=.5; small('eyeHi',()=>new THREE.SphereGeometry(.018,6,4),'#ffffff',head,s*.12+.022,.02,eyeZ+.03); }
+  for(const s of [-1,1]){ const bl=small('blush',()=>new THREE.SphereGeometry(.05,8,6),'#ffa3b5',head,s*(K==='frog'?.3:.2),-.1,K==='frog'?.22:.29); bl.scale.set(K==='frog'?1.6:1,K==='frog'?1.3:1,.35); }
   if(o.glasses){ const gk=o.glasses==='round'?'glR':'glQ';
     for(const s of [-1,1]){ const r=small(gk,()=>new THREE.TorusGeometry(.09,.014,6,o.glasses==='round'?24:4),o.gcol||'#2a2420',head,s*.12,-.01,.345); if(o.glasses!=='round'){ r.rotation.z=Math.PI/4; r.scale.set(1.2,.95,1); } }
     small('glB',()=>new THREE.BoxGeometry(.07,.016,.016),o.gcol||'#2a2420',head,0,.01,.35); }
-  const mouth=small('smile',()=>new THREE.TorusGeometry(.055,.017,6,12,Math.PI),'#d9473f',head,0,-.14,.32); mouth.rotation.z=Math.PI;
+  if(mouthR){ const mouth=small('smile',()=>new THREE.TorusGeometry(.055,.017,6,12,Math.PI),K==='frog'?'#2f4a22':K==='human'?'#d9473f':'#4a302a',head,0,mouthY,mouthZ); mouth.rotation.z=Math.PI; mouth.scale.set(mouthR,K==='frog'?.6:1,1); }
   g.userData={legs,arms,head};
   return g;
 }
+const HAIR='#2b2622', PSKIN='#ffd2b8', GL='#3a3330';
+const U={bottom:'pants',stripe:true,shoe:'white'};
 const AVATARS=[
-  {id:'a',label:'長髮女孩',style:'long',hair:'#3b2a22',skin:'#ffd9bf',glasses:'rect',gcol:'#5a3a2a',bottom:'shorts',stripe:false,socks:false,shoe:'white'},
-  {id:'b',label:'圓框女孩',style:'long',hair:'#7a4a2a',skin:'#ffe0c8',glasses:'round',gcol:'#6b5a50',bottom:'shorts',stripe:true,socks:true,shoe:'white'},
-  {id:'c',label:'刺蝟男孩',style:'spiky',hair:'#1c2333',skin:'#f9cfae',glasses:'rect',gcol:'#1a1a1a',bottom:'pants',stripe:true,shoe:'black'},
-  {id:'d',label:'乖乖男孩',style:'neat',hair:'#151515',skin:'#ffd9bf',glasses:'rect',gcol:'#1a1a1a',bottom:'pants',stripe:true,shoe:'white'}
+  {id:'a',label:'眼鏡長髮',kind:'human',style:'long',hair:HAIR,skin:PSKIN,glasses:'round',gcol:GL,...U},
+  {id:'b',label:'長髮女孩',kind:'human',style:'long',hair:HAIR,skin:PSKIN,glasses:null,...U},
+  {id:'e',label:'馬尾女孩',kind:'human',style:'pony',hair:HAIR,skin:PSKIN,glasses:null,...U},
+  {id:'c',label:'眼鏡男孩',kind:'human',style:'messy',hair:HAIR,skin:PSKIN,glasses:'round',gcol:GL,...U},
+  {id:'d',label:'平頭男孩',kind:'human',style:'buzz',hair:HAIR,skin:PSKIN,glasses:'round',gcol:GL,...U},
+  {id:'f',label:'白貓',kind:'cat',skin:'#efe7de',...U},
+  {id:'g',label:'兔兔',kind:'rabbit',skin:'#efe6da',...U},
+  {id:'j',label:'柴犬',kind:'shiba',skin:'#e9a24a',...U},
+  {id:'k',label:'小熊',kind:'bear',skin:'#b97a43',...U},
+  {id:'h',label:'青蛙',kind:'frog',skin:'#97d46f',...U},
+  {id:'i',label:'小黃',kind:'alien',skin:'#f5c623',hand:'#6f7a2e',...U}
 ];
-function randomFig(){ const base=pick(AVATARS); return {...base,hair:pick(base.style==='long'?['#3b2a22','#7a4a2a','#2a1d18','#5a3524']:['#151515','#1c2333','#2b2320']),skin:pick(SKIN),glasses:Math.random()<.6?base.glasses:null,bottom:base.style==='long'?pick(['shorts','shorts','pants']):pick(['pants','pants','shorts']),socks:Math.random()<.5}; }
+function randomFig(){ const base=pick(AVATARS); return base.kind==='human'?{...base,hair:pick(['#2b2622','#1c1a19','#3b2a22','#4a3326']),skin:pick(SKIN)}:{...base}; }
 const students=[]; const walkers=new THREE.Group(); scene.add(walkers);
 const HOMES=['biz','biz','biz','data','data','acct','acct','eng','eng','mech','mech','pipe','pipe','life','night','sport','sport','gg','tower','tower','gj','admin','s5','e0','av'];
 function addStudent(home){
@@ -1971,37 +2043,7 @@ function flyCoin(){
 $('#game').addEventListener('click',e=>{ if(e.target.closest('[data-close="game"]')||e.target.id==='game'){ gameStop&&gameStop(); $('#game').hidden=true; } });
 
 /* ---------- passport ---------- */
-function avaSVG(id){ const a=AVATARS.find(x=>x.id===id)||AVATARS[0];
-  // JRPG-style hair: two-tone gradient (light crown → shadowed tips), pointed clumps, angel-ring shine, ahoge
-  const mix=(h,t,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(h.substr(i,2),16)*(1-k)+parseInt(t.substr(i,2),16)*k).toString(16).padStart(2,'0')).join('');
-  const lit=mix(a.hair,a.style==='long'?'#c98a5e':'#5a6fb0',.42), dk=mix(a.hair,'#000000',.45), H=`url(#hg${a.id})`, S=`url(#hs${a.id})`;
-  const defs=`<defs><linearGradient id="hg${a.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lit}"/><stop offset=".55" stop-color="${a.hair}"/><stop offset="1" stop-color="${dk}"/></linearGradient><linearGradient id="hs${a.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a.hair}"/><stop offset="1" stop-color="${dk}"/></linearGradient></defs>`;
-  const shine=(y=0)=>`<g fill="none" stroke="#fff" stroke-linecap="round" stroke-opacity=".6" transform="translate(0 ${y})"><path d="M18.6 19.6Q21.4 15.6 25.6 14.4" stroke-width="1.8"/><path d="M28.2 13.6h2.2" stroke-width="1.6"/><path d="M33.4 13.9Q37.8 14.8 40.6 18.2" stroke-width="1.8"/></g>`;
-  const ahoge=(x)=>`<path d="M${x} 15.5C${x+1} 9 ${x+5} 5 ${x+10} 6.5C${x+5} 8 ${x+3} 11 ${x+2.4} 16z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
-  let back='', front='';
-  if(a.style==='long' && a.id!=='b'){ // straight princess cut: long back hair with pointed ends, sharp bangs, side locks
-    back=`<path d="M10.5 31C10 11 50 11 49.5 31L52 52 48.5 49 46 56 43 50 41 55 40 41H20L19 55 17 50 14 56 11.5 49 8 52z" fill="${S}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
-    front=`<path d="M11.8 31A18.2 18.2 0 0 1 48.2 31L45 25.5 42.5 29.5 40.2 22 36.6 28.6 33 20.5 30 28 27 20.8 23.4 28.6 20.2 22.4 17.6 29.6 15.2 25.6z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`
-      +`<path d="M12.8 25C9.6 35 10.6 45 12.6 52L15.4 47 14.6 54 18 46C16 38 16.4 31 18 26z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/><path d="M47.2 25C50.4 35 49.4 45 47.4 52L44.6 47 45.4 54 42 46C44 38 43.6 31 42 26z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`
-      +shine()+ahoge(29);
-  } else if(a.style==='long'){ // wavy side-swept with long twin locks and a star pin
-    back=`<path d="M10 31C9.5 11 50.5 11 50 31C53 38 50 44 53 52L48 50 47 57 43 51 41 42H19L17 51 13 57 12 50 7 52C10 44 7 38 10 31z" fill="${S}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
-    front=`<path d="M11.8 31A18.2 18.2 0 0 1 48.2 31L46 26 43.4 30.6 42.6 23C38 26 33 26.6 28 25.4L30.6 21.4C25 23 20.6 26.6 18.4 30.8L17.6 25.6 14.6 30z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`
-      +`<path d="M13 25C9 33 12 40 9.6 48 13 46 12.6 53 16 47 17.6 40 15.6 33 18 27z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/><path d="M47 25C51 33 48 40 50.4 48 47 46 47.4 53 44 47 42.4 40 44.4 33 42 27z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`
-      +shine()
-      +`<path d="M41.5 13.6l1.3 2.7 3 .4-2.2 2.1.5 3-2.6-1.4-2.7 1.4.5-3-2.2-2.1 3-.4z" fill="#ffd34a" stroke="#ff4fd8" stroke-width=".7"/>`+ahoge(25);
-  } else if(a.style==='spiky'){ // shonen hero: big swept spikes, spiky fringe
-    back=`<path d="M11 31L4 24 11.6 23.4 7 13.4 15.4 16 14.6 6.4 22 12.6 26.4 3.4 30.6 11.4 37 3.4 39 12.6 46.4 6.4 45.4 16 54 13.4 49 23.4 56 24 49 31C44 23 16 23 11 31z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
-    front=`<path d="M11.8 31A18.2 18.2 0 0 1 48.2 31L44.6 25.6 42.4 30 40 22.6 36.4 28.8 33.4 20.8 30.4 28.2 27 20.6 23.8 28.6 20.4 22.4 18 30 15.4 25.8z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`
-      +shine();
-  } else { // neat protagonist cut: side part, fringe swept to one side in pointed clumps, sideburns
-    back=`<path d="M11.5 32C10.4 12 49.6 12 48.5 32L47 36 45.6 30H14.4L13 36z" fill="${S}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`;
-    front=`<path d="M11.8 32A18.2 18.2 0 0 1 48.2 32L46.4 28.6 45 31 44.2 25.4C41 24.4 37.4 24.6 34.6 25.6L36.4 21.6C31 22 26.6 24.4 23.4 28.6L23.8 23.6C20.4 25.6 18 28.4 17 31.6L16.4 27.6 14 31.4z" fill="${H}" stroke="${dk}" stroke-width=".7" stroke-linejoin="round"/>`
-      +shine()+ahoge(31);
-  }
-  const gl= a.glasses==='round' ? `<circle cx="24" cy="32" r="4.6" fill="none" stroke="${a.gcol}" stroke-width="1.6"/><circle cx="36" cy="32" r="4.6" fill="none" stroke="${a.gcol}" stroke-width="1.6"/><path d="M28.6 32h2.8" stroke="${a.gcol}" stroke-width="1.6"/>`
-    : `<rect x="18.6" y="28" width="10" height="8" rx="2" fill="none" stroke="${a.gcol}" stroke-width="1.8"/><rect x="31.4" y="28" width="10" height="8" rx="2" fill="none" stroke="${a.gcol}" stroke-width="1.8"/><path d="M28.6 31h2.8" stroke="${a.gcol}" stroke-width="1.8"/>`;
-  return `<svg viewBox="0 0 60 60" aria-hidden="true">${defs}${back}<path d="M10 60c1-9 8-13 20-13s19 4 20 13z" fill="#ffffff" stroke="#dfe6f3"/><path d="M10 60c1-7 4-11 9-12l2 12z M50 60c-1-7-4-11-9-12l-2 12z" fill="#2f63d6"/><path d="M25 47q5 4 10 0" stroke="#2f63d6" stroke-width="2" fill="none"/><circle cx="30" cy="31" r="17" fill="${a.skin}"/>${front}${gl}<circle cx="24" cy="32" r="2.2" fill="#3b2418"/><circle cx="36" cy="32" r="2.2" fill="#3b2418"/><ellipse cx="19.5" cy="39" rx="2.6" ry="1.5" fill="#ffa3b5"/><ellipse cx="40.5" cy="39" rx="2.6" ry="1.5" fill="#ffa3b5"/><path d="M26 41q4 4 8 0" stroke="#d9473f" stroke-width="1.8" fill="#fff" stroke-linecap="round"/></svg>`; }
+function avaSVG(id){ const a=AVATARS.find(x=>x.id===id)||AVATARS[0]; return `<img src="media/chars/${a.id}.webp" alt="" width="128" height="128" draggable="false">`; }
 function openPass(){
   $('#pAva').innerHTML=avaSVG(ST.avatar); $('#pTitle').textContent='草商探索護照';
   $('#pSub').textContent=`新生 ${ST.name||'（未署名）'} · 金幣 ${ST.done.length} / ${Q.length}`;
