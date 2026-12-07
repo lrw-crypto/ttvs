@@ -26,7 +26,7 @@ try {
   if(changed===0)console.log('靜態發布分支已是目前版本。');
   else {
     if(changed!==1)throw Error('無法確認發布內容差異。');
-    git(['commit','-m',`Deploy data quest ${sourceCommit.slice(0,7)}`],directory);
+    git(['commit','-m',`Deploy caotun explore ${sourceCommit.slice(0,7)}`],directory);
     git(['push','origin','gh-pages'],directory);
     console.log(`已發布靜態分支，等待 GitHub Pages 原生建置及公開驗證：${sourceCommit}`);
   }

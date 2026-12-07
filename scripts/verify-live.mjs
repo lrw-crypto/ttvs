@@ -23,7 +23,7 @@ for(let i=0;i<attempts;i++){
       const body=await (await get(name)).arrayBuffer();
       if(createHash('sha256').update(Buffer.from(body)).digest('hex')!==hash)throw Error(`${name}: deployed content differs`);
     }));
-    console.log(`Verified public RPG homepage and ${Object.keys(expected.files).length} files: ${base.href}#shop (${expected.sourceCommit})`);
+    console.log(`Verified public site and ${Object.keys(expected.files).length} files: ${base.href} (${expected.sourceCommit})`);
     break;
   } catch(error){
     if(i===attempts-1)throw error;

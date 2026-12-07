@@ -1,17 +1,13 @@
 {
-  "name": "ttvs-moe-shop",
-  "version": "2.0.0",
+  "name": "ttvs-caotun-explore",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "資處萌萌冒險：認識資料整理、程式設計與試算表應用的課程探索 RPG",
+  "description": "草商探索趣：國立草屯商工 3D 校園探索遊戲（霓虹魔法風格）",
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
     "build": "node scripts/build.mjs",
-    "test": "node tests/game.test.js && node tests/rpg.test.js",
-    "test:browser": "node tests/browser.mjs",
+    "test": "node tests/site.test.mjs",
     "deploy": "npm run build && node scripts/publish-pages.mjs"
-  },
-  "devDependencies": {
-    "playwright": "1.56.1"
   }
 }

@@ -1,4 +1,4 @@
-name: Check RPG source
+name: Check site
 
 on:
   push:
