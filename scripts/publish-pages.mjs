@@ -10,7 +10,7 @@ if(git(['status','--porcelain']))throw Error('請先將已驗證的修改提交�
 if(git(['branch','--show-current'])!=='main')throw Error('只從 main 發布已提交版本。');
 const sourceCommit=git(['rev-parse','HEAD']);
 const origin=git(['remote','get-url','origin']);
-if(origin!=='https://github.com/lrw-crypto/ttvs.git')throw Error('發布目標與 ttvs 倉庫不符，停止發布。');
+if(!/^https://github.com/lrw-crypto/ttvs(.git)?$/.test(origin))throw Error('發布目標與 ttvs 倉庫不符，停止發布。');
 const remote=git(['ls-remote','origin','refs/heads/main']).split(/\s+/)[0];
 if(remote!==sourceCommit)throw Error('本機 main 尚未與遠端一致，請先正常推送或整合遠端提交。');
 const directory=await mkdtemp(resolve(tmpdir(),'ttvs-publish-'));
