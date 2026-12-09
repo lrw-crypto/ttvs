@@ -31,4 +31,13 @@ assert.match(redirect, /location\.replace\('\.\.\/'/, '/explore/ 轉址到首頁
 const mod = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/mg, '');
 new Function('return async()=>{' + mod + '}');
 
-console.log(`site ok：${checked} 個照片路徑存在，名次網址、存檔 key、轉址頁正常`);
+// 聖誕版：必須與首頁同步產生，照片走 ../media/，首頁本身不能帶聖誕樣式
+const { makeXmas } = await import('../scripts/make-xmas.mjs');
+const xmas = await readFile(resolve(root, 'xmas/index.html'), 'utf8');
+assert.equal(xmas, await makeXmas(), 'xmas/index.html 與首頁不同步：請執行 npm run xmas');
+assert.ok(!html.includes('xmas-skin'), '首頁不可含聖誕樣式');
+assert.ok(xmas.includes("'caotun-explore-v1'"), '聖誕版共用存檔');
+for (const m of xmas.matchAll(/["'](\.\.\/media\/[a-z]+\/[\w.-]+\.(?:jpg|png|webp))["']/g)) await access(resolve(root, 'xmas', m[1]));
+assert.ok(!/["']media\//.test(xmas), '聖誕版不可有相對於 /xmas/ 的 media/ 路徑');
+
+console.log(`site ok：${checked} 個照片路徑存在，名次網址、存檔 key、轉址頁、聖誕版正常`);

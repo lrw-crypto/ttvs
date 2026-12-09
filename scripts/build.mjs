@@ -12,6 +12,9 @@ await mkdir(output, { recursive: true });
 for (const name of ['index.html', 'media', 'explore']) {
   await cp(resolve(root, name), resolve(output, name), { recursive: true });
 }
+// 聖誕版 /xmas/：只發布產生好的頁面，原始 xmas.css / xmas.js 已內嵌
+await mkdir(resolve(output, 'xmas'), { recursive: true });
+await cp(resolve(root, 'xmas/index.html'), resolve(output, 'xmas/index.html'));
 await writeFile(resolve(output, '.nojekyll'), '');
 await mkdir(resolve(output, '.github/workflows'), { recursive: true });
 await cp(resolve(root, '.github/workflows/verify-deployment.yml'), resolve(output, '.github/workflows/verify-deployment.yml'));
@@ -28,4 +31,4 @@ async function fingerprint(directory, prefix = '') {
 }
 await fingerprint(output);
 await writeFile(resolve(output, 'release.json'), JSON.stringify({ schema: 1, sourceCommit, files }, null, 2) + '\n');
-console.log(`靜態網站已產生於 dist/（${Object.keys(files).length} 個檔案）。首頁：/；舊網址 /explore/ 會轉到首頁。建置本身不會上傳。`);
+console.log(`靜態網站已產生於 dist/（${Object.keys(files).length} 個檔案）。首頁：/；聖誕版：/xmas/；舊網址 /explore/ 會轉到首頁。建置本身不會上傳。`);

@@ -1,0 +1,68 @@
+// 產生 /xmas/ 聖誕版：以首頁 index.html 為底，套上 xmas/xmas.css 與 xmas/xmas.js。
+// 首頁內容、資料、存檔 key 完全共用；改首頁後重新執行即可同步（npm run build 會自動執行）。
+import { readFile, writeFile } from 'node:fs/promises';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+export async function makeXmas() {
+  let s = await readFile(resolve(root, 'index.html'), 'utf8');
+  const css = await readFile(resolve(root, 'xmas/xmas.css'), 'utf8');
+  const js = await readFile(resolve(root, 'xmas/xmas.js'), 'utf8');
+  const rep = (a, b, all = false) => {
+    const n = s.split(a).length - 1;
+    if (!n || (!all && n !== 1)) throw new Error(`xmas: 找不到唯一的「${a.slice(0, 60)}」（${n} 處）`);
+    s = all ? s.split(a).join(b) : s.replace(a, b);
+  };
+  // 頁面在 /ttvs/xmas/，照片共用上一層的 media/
+  rep('"media/', '"../media/', true); rep("'media/", "'../media/", true);
+  rep('<title>草商探索趣</title>', '<title>草商探索趣 · 聖誕版</title>');
+  rep('<meta name="theme-color" content="#0d0919">', '<meta name="theme-color" content="#071226">');
+  // 霓虹配色 → 聖誕配色（只動 MAGIC 樣式區塊與 3D 選取圈）
+  const a = s.indexOf('<style id="magic-skin">'), b = s.indexOf('</style>', a);
+  let skin = s.slice(a, b);
+  const swap = [['#46f3ff', '#ffd36a'], ['#ff4fd8', '#ff3b5c'], ['#8b6bff', '#2fbf71'],
+    ['70,243,255', '255,211,106'], ['255,79,216', '255,59,92'], ['139,107,255', '47,191,113'],
+    ['255,60,200', '255,60,90'], ['40,220,255', '255,200,90'], ['22,26,78', '14,48,40'], ['10,10,38', '6,20,26'],
+    ['#eafcff 0%,#8ff7ff 26%,#fff 44%,#ffa3ec 64%,#b88cff 84%', '#fffaf0 0%,#ffe08a 26%,#fff 44%,#ff9aa8 64%,#9be8bd 84%'],
+    ['#1c2270 0%,#5c48be 36%,#be8cdc 60%,#7860b4 82%,#463882 100%', '#1a2a5a 0%,#3d5aa8 36%,#c9d8f2 60%,#8fa6d6 82%,#4a5c94 100%'],
+    ['#5a6ae0 0%,#9a86ee 36%,#e6c4f2 60%,#b8a0e6 82%,#8a76c8 100%', '#2a3f80 0%,#5d7cc8 36%,#dfe8f8 60%,#a9bde6 82%,#6f84bd 100%'],
+    ['#d8c4ff', '#ffffff'], ['#ffc1f1', '#ffb3bf'], ['#ffd0f4', '#ffd6dc'], ['#ffa3ec', '#ff9aa8']];
+  for (const [x, y] of swap) skin = skin.split(x).join(y);
+  s = s.slice(0, a) + skin + '</style>\n<style id="xmas-skin">\n' + css + s.slice(b);
+  // 文字
+  rep('<p>CAOTUN · CAMPUS ARCANA</p>', '<p>CAOTUN · MERRY XMAS</p>');
+  rep('<span class="two">CAMPUS ARCANA</span>', '<span class="two">MERRY CHRISTMAS</span>');
+  rep('<p class="under">喚醒校園裡的魔法，找到你的方向</p>', '<p class="under">聖誕夜的校園，等你來探索</p>');
+  rep('<div class="mg-front">', '<div class="mg-front">\n      <span class="xm-badge"><svg viewBox="0 0 24 24"><path d="M12 2l1.6 4.4L18 4.8l-1.6 4.4L21 12l-4.6 2.8L18 19.2l-4.4-1.6L12 22l-1.6-4.4L6 19.2l1.6-4.4L3 12l4.6-2.8L6 4.8l4.4 1.6z"/></svg>聖誕限定</span>');
+  // 3D：聖誕夜空、雪地補光、選取圈金色
+  rep("top:{value:new THREE.Color('#4a63d8')},mid:{value:new THREE.Color('#a08cf2')},bottom:{value:new THREE.Color('#ffd3ec')}",
+      "top:{value:new THREE.Color('#14275e')},mid:{value:new THREE.Color('#4f6fc2')},bottom:{value:new THREE.Color('#ffe2c4')}");
+  rep("scene.fog=new THREE.Fog('#c9b4f2',220,560);", "scene.fog=new THREE.Fog('#c8d6f0',200,540);");
+  rep("new THREE.HemisphereLight('#e2e6ff','#8a70bc',1.45)", "new THREE.HemisphereLight('#eef3ff','#8fa3c8',1.5)");
+  rep("new THREE.DirectionalLight('#62e8ff',.9)", "new THREE.DirectionalLight('#9fc4ff',.8)");
+  rep("new THREE.DirectionalLight('#ff6fd0',.45)", "new THREE.DirectionalLight('#ffb36b',.5)");
+  rep("color:'#46f3ff',transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending", "color:'#ffd36a',transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending");
+  // 光點 → 飄雪（往下落）
+  rep("const cA=new THREE.Color('#7ff8ff'), cB=new THREE.Color('#ff7fe4');", "const cA=new THREE.Color('#ffffff'), cB=new THREE.Color('#e6f0ff');");
+  rep("pos[k+1]+=dt*(.8+seed[i]*1.6); pos[k]+=Math.sin(t*.6+seed[i]*20)*dt*.6; if(pos[k+1]>42){ pos[k+1]=0;",
+      "pos[k+1]-=dt*(1.6+seed[i]*2.2); pos[k]+=Math.sin(t*.6+seed[i]*20)*dt*.9; if(pos[k+1]<0){ pos[k+1]=42;");
+  rep("const N_M=reduceMotion?120:320", "const N_M=reduceMotion?260:900");
+  // 每個角色戴聖誕帽
+  rep('  g.userData={legs,arms,head};', `  { const hat=new THREE.Group(); hat.position.set(0,K==='frog'?.22:K==='alien'?.42:.3,-.02); hat.rotation.set(-.18,0,.18); head.add(hat);
+    const hs2=K==='human'?1:1.08; hat.scale.setScalar(hs2);
+    const cone=small('xHat',()=>new THREE.ConeGeometry(.3,.5,14),'#e01e44',hat,0,.24,0); cone.rotation.z=-.12;
+    small('xBrim',()=>new THREE.TorusGeometry(.3,.075,8,18),'#ffffff',hat,0,0,0).rotation.x=Math.PI/2;
+    small('xPom',()=>new THREE.SphereGeometry(.075,10,8),'#ffffff',hat,.07,.5,0); }
+  g.userData={legs,arms,head};`);
+  // 裝飾（聖誕樹、雪人、燈串、冬青）接在主程式最後
+  const m = s.indexOf('<script type="module">'), e = s.indexOf('</script>', m);
+  s = s.slice(0, e) + '\n// ---- XMAS (generated from xmas/xmas.js) ----\n' + js + s.slice(e);
+  return '<!-- 由 scripts/make-xmas.mjs 從 ../index.html 產生，請勿直接修改；改 xmas/xmas.css、xmas/xmas.js 後執行 npm run xmas -->\n' + s;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await writeFile(resolve(root, 'xmas/index.html'), await makeXmas());
+  console.log('已產生 xmas/index.html（聖誕版）');
+}

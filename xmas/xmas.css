@@ -1,0 +1,45 @@
+/* XMAS skin — 聖誕版（只用在 /xmas/，首頁不受影響）
+   VOICE  聖誕夜的校園：雪、暖金燈串、紅綠點綴
+   IDEA   探索護照變成聖誕卡，金幣是掛在樹上的金色吊飾
+   COLOUR 夜空深藍 #071226、松綠玻璃面板、聖誕紅 #ff3b5c、燈泡金 #ffd36a、雪白
+   顏色主體由產生器把霓虹青／洋紅／紫換成金／紅／綠，這裡只放聖誕專屬元件 */
+:root:root:root{ --night:#071226; --sky-bg:#071226; --gold:#ffe3a6; --snow:#f4f8ff; }
+body{background:#071226}
+
+/* candy-cane progress bars */
+.prog i{background:repeating-linear-gradient(-45deg,#ff3b5c 0 8px,#fff6f6 8px 16px)!important;box-shadow:0 0 10px rgba(255,59,92,.7)}
+
+/* title: snow instead of rising motes; a bigger falling flake mix */
+.mg-motes i{top:-4%!important;width:6px;height:6px;background:#fff!important;box-shadow:0 0 8px 2px rgba(255,255,255,.65)!important;animation-name:xSnow!important;animation-duration:calc(var(--d,11s)*1.1)!important}
+.mg-motes i:nth-child(4n){width:9px;height:9px;opacity:.8}
+.mg-motes i:nth-child(5n){width:3px;height:3px}
+@keyframes xSnow{0%{opacity:0;transform:translate(0,0)}8%{opacity:var(--o,.85)}50%{transform:translate(var(--x,2vh),52vh)}92%{opacity:var(--o,.85)}100%{transform:translate(calc(var(--x,2vh)*-.6),106vh);opacity:0}}
+
+/* title wording */
+#start .mg-front .en .two{color:#ffb3bf;text-shadow:0 0 10px rgba(255,59,92,.85)}
+.xm-badge{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px 12px;padding:7px 14px;font:900 14px/1 var(--f-display);letter-spacing:.24em;color:#fff;
+  background:linear-gradient(120deg,#c8102e,#ff3b5c 55%,#1f8a4c);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);box-shadow:0 0 18px rgba(255,59,92,.5)}
+.xm-badge svg{width:16px;height:16px;fill:#fff}
+
+/* holly sprig on panel corners + snow-capped panel tops */
+#start .panel,#card,#tasks,.ov>.panel{border-top:2px solid rgba(255,255,255,.55)!important}
+.xm-holly{position:absolute;top:-2px;right:18px;width:44px;height:30px;pointer-events:none;z-index:4}
+
+/* string of lights across the top of the screen */
+#xmLights{position:fixed;left:0;right:0;top:0;height:34px;pointer-events:none;z-index:6;overflow:hidden}
+#xmLights svg{width:100%;height:100%}
+#xmLights circle{animation:xBlink 1.6s ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes xBlink{50%{opacity:.35}}
+.hud-hidden #xmLights{display:none}
+
+/* gold coin = ornament glow */
+.coin{box-shadow:inset 0 0 0 2px #c38f0b,0 0 12px rgba(255,211,106,.9)}
+.bl .mk{background:linear-gradient(160deg,#ff8095,#ff3b5c 55%,#a30d27)!important;filter:drop-shadow(0 0 7px rgba(255,59,92,.85))!important}
+.bl.done .mk{background:linear-gradient(160deg,#fff3b0,#ffd36a 60%,#d9a514)!important}
+
+/* certificate becomes a Christmas card */
+.cert h3::before{content:"❄ ";color:#fff}
+.cert h3::after{content:" ❄";color:#fff}
+
+@media (max-width:760px){ .xm-badge{font-size:12px;margin-bottom:10px} #xmLights{height:24px} }
+@media (prefers-reduced-motion: reduce){ #xmLights circle{animation:none!important} }

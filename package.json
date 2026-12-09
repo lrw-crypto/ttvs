@@ -6,8 +6,9 @@
   "description": "草商探索趣：國立草屯商工 3D 校園探索遊戲（霓虹魔法風格）",
   "scripts": {
     "dev": "python3 -m http.server 5173 --bind 0.0.0.0",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/make-xmas.mjs && node scripts/build.mjs",
     "test": "node tests/site.test.mjs",
-    "deploy": "npm run build && node scripts/publish-pages.mjs"
+    "deploy": "npm run build && node scripts/publish-pages.mjs",
+    "xmas": "node scripts/make-xmas.mjs"
   }
 }
