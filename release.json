@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceCommit": "843cfd8653d20c13d16588bceb2c3c5b1020c260",
+  "sourceCommit": "c3787bde63711afa5bf2bff98c7c3ddb64bc4526",
   "files": {
     "explore/index.html": "5ff46f007ee17acd1395c39be6f8d62ab0fab3494bbb2bcdfd06a5aaccd6f271",
     "index.html": "7ec1aa016293ae8b32015fef3b9ec23b6db6fa8cb7c64cc80fdf1c7b932df518",
@@ -75,6 +75,7 @@
     "media/data/visit-1.jpg": "d2d058f3dbbde11af532eb1c73d0145b0571288d255b4bbb8d2f021c9d7294be",
     "media/data/visit-2.jpg": "22073cbabaf8b95fcd38582bc1e2a267ac28ae9519416d6ff4eaa5562663a35a",
     "media/data/works.jpg": "06364e0b1ebe1e3b01e44ecb8490d5951d50dadac577728d3f2c71d48f5005b7",
-    "media/npc/zhongdingwen.jpg": "83d16d723f1356dafeb47685c793b48d7c9f1820958ba5711773ca7e6fe296d3"
+    "media/npc/zhongdingwen.jpg": "83d16d723f1356dafeb47685c793b48d7c9f1820958ba5711773ca7e6fe296d3",
+    "xmas/index.html": "e1420fd0ee53a48cc7a7cc74b3a445a9ca2b7ca5a953dc96b75ec148800330f5"
   }
 }
