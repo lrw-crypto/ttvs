@@ -27,6 +27,14 @@ for (const d of ['data', 'biz']) for (let i = 1; i <= (d === 'data' ? 10 : 12); 
 const redirect = await readFile(resolve(root, 'explore/index.html'), 'utf8');
 assert.match(redirect, /location\.replace\('\.\.\/'/, '/explore/ 轉址到首頁');
 
+// 開場立即顯示的角色名單必須與 AVATARS 一致
+const pick = [...html.match(/const PICK=\[(.*?)\];/)[1].matchAll(/\['(\w)','([^']+)'\]/g)].map(m => m[1] + m[2]);
+const avs = [...html.match(/const AVATARS=\[([\s\S]*?)\n\];/)[1].matchAll(/id:'(\w)',label:'([^']+)'/g)].map(m => m[1] + m[2]);
+assert.deepEqual(pick, avs, '開場角色名單（PICK）與 AVATARS 不一致');
+
+// modulepreload 若出現在 importmap 之前，瀏覽器會忽略 importmap，整個 3D 無法載入
+assert.ok(html.indexOf('rel="modulepreload"') === -1 || html.indexOf('rel="modulepreload"') > html.indexOf('<script type="importmap">'), 'modulepreload 必須在 importmap 之後');
+
 // 主程式語法
 const mod = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^import .*$/mg, '');
 new Function('return async()=>{' + mod + '}');
