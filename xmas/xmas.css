@@ -42,7 +42,7 @@ body{background:#071226}
 .cert h3::after{content:" ❄";color:#fff}
 
 /* ---- 開場：只留大標、角色選擇與出發鈕，置中；其餘全透明，看得到後面的校園 ---- */
-#start{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:4vh 16px;overflow:auto;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#start:not([hidden]){display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:4vh 16px;overflow:auto;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #start .mg-shade,#start .mg-glow,#start .mg-rune,#start .mg-scan,#start .mg-top,#start .mg-sigil,#start .mg-front .en,#start .mg-front .under,
 #start .mg-head,#start .hi,#start .lead,#start .tiny,#start .xm-holly{display:none!important}
 #start .mg-front{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:none;display:flex;flex-direction:column;align-items:center;text-align:center;flex:none}
@@ -76,6 +76,16 @@ body:has(#start:not([hidden])) :is(#labels,#top,#tasks,#card,#radio,#toast,#xmLi
   #start .av img{width:52px;height:52px}
   #start .av::before{width:50px;height:50px;margin-left:-25px}
 }
+
+/* 跨年倒數 */
+#xmCount{position:fixed;right:16px;top:74px;z-index:7;pointer-events:none;padding:7px 16px;border-radius:999px;background:rgba(7,18,38,.72);border:1px solid rgba(255,211,106,.6);color:#fff;font:800 14px/1.2 var(--f-display);letter-spacing:.1em;white-space:nowrap;box-shadow:0 0 16px rgba(255,211,106,.35)}
+#xmCount b{color:#ffd36a;font-family:var(--f-num);margin:0 2px}
+body:has(#start:not([hidden])) #xmCount{top:16px;right:50%;transform:translateX(50%)}
+/* 遊戲中的飄雪 */
+#xmSnow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+#xmSnow i{position:absolute;top:-3%;width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);opacity:0;animation:xSnow var(--d,12s) linear var(--w,0s) infinite}
+@media (max-width:760px){ #xmCount{top:auto;right:50%;transform:translateX(50%);bottom:62px;font-size:12px;padding:6px 12px} body:has(#start:not([hidden])) #xmCount{top:auto;bottom:10px} }
+@media (prefers-reduced-motion: reduce){ #xmSnow{display:none} }
 
 @media (max-width:760px){ .xm-badge{font-size:12px;margin-bottom:10px} #xmLights{height:24px} }
 @media (prefers-reduced-motion: reduce){ #xmLights circle{animation:none!important} }

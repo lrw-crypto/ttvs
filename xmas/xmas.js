@@ -1,12 +1,9 @@
 // XMAS decorations — inserted at the end of the main module script on /xmas/ only.
 // Uses the page's own THREE, scene, CAMP, anim, add/small/geo/M helpers.
 {
-  // frosted campus: tint the painted ground towards snow
-  ground.material.color.set('#e4ecf8');
-  { const frost=new THREE.Mesh(new THREE.PlaneGeometry(900,900).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:'#f4f8ff',transparent:true,opacity:.5,depthWrite:false,roughness:1}));
-    frost.position.y=.04; frost.renderOrder=1; scene.add(frost); }
+  // 雪地由 make-xmas.mjs 把草地、屋頂顏色換成雪白（這裡不再整片蓋白，道路才看得清楚）
   // big tree in the middle of 中央草坪 (campus coordinates), with blinking lights, star and presents
-  const T=new THREE.Group(); T.position.set(16,0,0); T.scale.setScalar(1.35); CAMP.add(T);
+  const T=new THREE.Group(); T.position.set(16,0,0); T.scale.setScalar(1.6); CAMP.add(T);
   const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.5,.65,2.2,10),M('#6b4226')); trunk.position.y=1.1; trunk.castShadow=true; T.add(trunk);
   const tiers=[[4.4,3.6,2.6],[3.6,3.2,4.6],[2.8,2.8,6.4],[2,2.4,8.0],[1.2,2,9.4]];
   for(const [r,h,y] of tiers){ const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),M('#1f7a46')); c.position.y=y; c.castShadow=true; T.add(c);
@@ -26,14 +23,48 @@
     const r1=new THREE.Mesh(new THREE.BoxGeometry(s*1.02,s*.82,s*.16),M(rib)); r1.position.copy(g.position); r1.rotation.y=a; T.add(r1);
     const r2=new THREE.Mesh(new THREE.BoxGeometry(s*.16,s*.82,s*1.02),M(rib)); r2.position.copy(g.position); r2.rotation.y=a; T.add(r2); });
   // snowmen keeping the tree company
-  for(const [x,z,ry] of [[-7,5,.5],[-6,-6,-.4]]){ const S=new THREE.Group(); S.position.set(x,0,z); S.rotation.y=ry; T.add(S);
+  const snowman=(parent,x,z,ry,size=1)=>{ const S=new THREE.Group(); S.position.set(x,0,z); S.rotation.y=ry; S.scale.setScalar(size); parent.add(S);
     const b1=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),M('#ffffff')); b1.position.y=.9; b1.castShadow=true; S.add(b1);
     const b2=new THREE.Mesh(new THREE.SphereGeometry(.68,16,12),M('#ffffff')); b2.position.y=2.2; S.add(b2);
     const hat=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.55,12),M('#1d1d1d')); hat.position.y=3.05; S.add(hat);
     const brim=new THREE.Mesh(new THREE.CylinderGeometry(.6,.6,.08,14),M('#1d1d1d')); brim.position.y=2.8; S.add(brim);
     const nose=new THREE.Mesh(new THREE.ConeGeometry(.09,.5,8),M('#ff8a2a')); nose.rotation.x=Math.PI/2; nose.position.set(0,2.2,.85); S.add(nose);
     for(const s of [-1,1]){ const e=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),M('#1d1d1d')); e.position.set(s*.22,2.38,.6); S.add(e); }
-    const sc=new THREE.Mesh(new THREE.TorusGeometry(.55,.12,8,18),M('#ff3b5c')); sc.rotation.x=Math.PI/2; sc.position.y=1.72; S.add(sc); }
+    const sc=new THREE.Mesh(new THREE.TorusGeometry(.55,.12,8,18),M('#ff3b5c')); sc.rotation.x=Math.PI/2; sc.position.y=1.72; S.add(sc); return S; };
+  snowman(T,-7,5,.5); snowman(T,-6,-6,-.4);
+  // 校園各處的雪人：正校門口、中央大道、草坪兩端、運動場邊
+  for(const [x,z,ry,sc] of [[32.5,29.5,2.6,1.6],[37.5,29.5,-2.6,1.6],[-44,5,1.4,1.5],[-44,-5,1.8,1.5],[2,0,1.6,1.4],[33,0,-1.6,1.4],[-33,14,1,1.5]]) snowman(CAMP,x,z,ry,sc);
+  // 小聖誕樹排在中央大道兩側與草坪邊，樹頂一顆金星
+  const miniTree=(x,z,s)=>{ const G=new THREE.Group(); G.position.set(x,0,z); G.scale.setScalar(s); CAMP.add(G);
+    const tk=new THREE.Mesh(geo('xTrunk',()=>new THREE.CylinderGeometry(.18,.22,.7,8)),M('#6b4226')); tk.position.y=.35; G.add(tk);
+    [[1.3,1.4,1.2],[1,1.2,2],[.65,1,2.7]].forEach(([r,h,y])=>{ const c=new THREE.Mesh(geo('xCone'+r,()=>new THREE.ConeGeometry(r,h,10)),M('#1f7a46')); c.position.y=y; c.castShadow=true; G.add(c);
+      const sn=new THREE.Mesh(geo('xSnowCap'+r,()=>new THREE.ConeGeometry(r*.6,h*.4,10)),M('#f4f8ff')); sn.position.y=y+h*.32; G.add(sn); });
+    const st=new THREE.Mesh(geo('xStar',()=>new THREE.OctahedronGeometry(.28)),new THREE.MeshBasicMaterial({color:'#ffd36a',toneMapped:false})); st.position.y=3.4; G.add(st);
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, y=1+(i%3)*.75, r=1.15-(i%3)*.32; const bb=new THREE.Mesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),new THREE.MeshBasicMaterial({color:bulbCols[i%5],toneMapped:false})); bb.position.set(Math.cos(a)*r,y,Math.sin(a)*r); bb.userData.ph=Math.random()*6; G.add(bb); bulbs.push(bb); } };
+  for(let x=-46;x<=-32;x+=4.5){ miniTree(x,4.6,1.1); miniTree(x,-4.6,1.1); }
+  for(const x of [-1,5,27,34]){ miniTree(x,2.9,.9); miniTree(x,-2.9,.9); }
+  // ---- 跨年：天空的「2027 新年快樂」看板與煙火 ----
+  const sky=new THREE.Group(); scene.add(sky);
+  const banner=new THREE.Sprite(new THREE.SpriteMaterial({map:tex((c,w,h)=>{
+      c.clearRect(0,0,w,h); c.textAlign='center'; c.textBaseline='middle';
+      const rr=(x,y,ww,hh,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+ww,y,x+ww,y+hh,r); c.arcTo(x+ww,y+hh,x,y+hh,r); c.arcTo(x,y+hh,x,y,r); c.arcTo(x,y,x+ww,y,r); c.closePath(); };
+      rr(14,14,w-28,h-28,48); c.fillStyle='rgba(9,22,52,.86)'; c.fill(); c.lineWidth=8; c.strokeStyle='#ffd36a'; c.stroke();
+      c.shadowColor='rgba(255,180,60,.9)'; c.shadowBlur=26;
+      c.fillStyle='#ffd36a'; c.font='900 150px "Orbitron","Noto Sans TC",sans-serif'; c.fillText('2027',w/2,h*.36);
+      c.shadowColor='rgba(255,59,92,.9)'; c.fillStyle='#ffffff'; c.font='900 92px "Noto Sans TC",sans-serif'; c.fillText('新年快樂 · 聖誕快樂',w/2,h*.78);
+    },1024,320),transparent:true,depthWrite:false,fog:false}));
+  banner.scale.set(44,13.75,1); banner.position.set(0,26,-34); banner.renderOrder=5; sky.add(banner);
+  const FW_N=reduceMotion?0:4, FW_P=70, fwCols=['#ffb800','#ff1f4b','#14c75a','#1e88ff','#b14dff','#ff5fb0'], fws=[];
+  for(let f=0;f<FW_N;f++){ const pos=new Float32Array(FW_P*3), vel=new Float32Array(FW_P*3); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+    const m=new THREE.PointsMaterial({size:3,color:fwCols[f],transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false});
+    const pts=new THREE.Points(g,m); pts.frustumCulled=false; sky.add(pts); fws.push({pos,vel,g,m,t:-f*1.3-.5}); }
+  const boom=w=>{ const cx=rnd(-55,55), cy=rnd(34,52), cz=rnd(-50,30), sp=rnd(9,14); w.m.color.set(pick(fwCols));
+    for(let i=0;i<FW_P;i++){ const u=Math.random()*2-1, a=Math.random()*Math.PI*2, r=Math.sqrt(1-u*u); w.pos.set([cx,cy,cz],i*3); w.vel.set([r*Math.cos(a)*sp,u*sp,r*Math.sin(a)*sp],i*3); } };
+  anim.push((t,dt)=>{ if(!dt) return; banner.position.y=26+Math.sin(t*.8)*.8; banner.visible=started;
+    for(const w of fws){ if(w.t<0){ w.t+=dt; if(w.t<0) continue; boom(w); } else w.t+=dt;
+      if(w.t>2.6){ w.t=-rnd(.3,2.2); w.m.opacity=0; continue; }
+      for(let i=0;i<FW_P*3;i+=3){ w.pos[i]+=w.vel[i]*dt; w.pos[i+1]+=w.vel[i+1]*dt; w.pos[i+2]+=w.vel[i+2]*dt; w.vel[i]*=.97; w.vel[i+1]=w.vel[i+1]*.97-5*dt; w.vel[i+2]*=.97; }
+      w.g.attributes.position.needsUpdate=true; w.m.opacity=Math.max(0,1-w.t/2.6); } });
   anim.push((t)=>{ for(const b of bulbs) b.visible=Math.sin(t*2.2+b.userData.ph)>-.55; star.rotation.y=t*.8; starLight.intensity=26+6*Math.sin(t*3); });
   // light string across the top of the screen
   { const el=document.createElement('div'); el.id='xmLights'; let c='', w='';
@@ -43,6 +74,17 @@
   // holly sprig on the main panels
   const holly='<svg class="xm-holly" viewBox="0 0 44 30" aria-hidden="true"><path d="M22 14C14 4 4 6 2 10c5 1 7 4 6 8 4-2 9-1 14-4z" fill="#1f8a4c"/><path d="M22 14c8-10 18-8 20-4-5 1-7 4-6 8-4-2-9-1-14-4z" fill="#2fbf71"/><circle cx="19" cy="16" r="3.2" fill="#ff3b5c"/><circle cx="25" cy="16" r="3.2" fill="#e01e44"/><circle cx="22" cy="20.5" r="3.2" fill="#ff3b5c"/></svg>';
   for(const sel of ['#start .panel','#card','#tasks']){ const p=document.querySelector(sel); if(p) p.insertAdjacentHTML('afterbegin',holly); }
+  // 跨年倒數（台灣時間 2027/1/1 00:00），過了就顯示新年快樂
+  { const el=document.createElement('div'); el.id='xmCount'; el.setAttribute('aria-live','off'); document.body.appendChild(el);
+    const NY=Date.parse('2027-01-01T00:00:00+08:00');
+    const tick=()=>{ const d=NY-Date.now(); if(d<=0){ el.innerHTML='<b>2027</b> 新年快樂！'; return; }
+      const D=Math.floor(d/864e5), h=Math.floor(d/36e5)%24, m=Math.floor(d/6e4)%60, sec=Math.floor(d/1e3)%60, p=n=>String(n).padStart(2,'0');
+      el.innerHTML=`跨年倒數 <b>${D}</b> 天 <b>${p(h)}:${p(m)}:${p(sec)}</b>`; };
+    tick(); setInterval(tick,1000); }
+  // 遊戲畫面也飄雪（CSS，很輕）
+  { const el=document.createElement('div'); el.id='xmSnow'; el.setAttribute('aria-hidden','true'); let h='';
+    for(let i=0;i<(reduceMotion?0:46);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
+    el.innerHTML=h; document.body.appendChild(el); }
   // 開場：前 30 名小禮物，顯示目前完成人數（聖誕跨年特別版另外計數）
   { const el=document.getElementById('xmGift');
     const base=`完成全部 ${Q.length} 個任務，前 <b>${PRIZE_LIMIT}</b> 名可到<b>校長室</b>領小禮物`;

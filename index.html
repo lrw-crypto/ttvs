@@ -11,7 +11,7 @@
 <meta name="description" content="草商探索趣：今天換你當草屯商工新生！帶著探索護照逛校園、完成科別小任務收集金幣，找到你想挑戰的方向。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@800;900&family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@800;900&family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@800;900&family=Orbitron:wght@500;700;900&family=Chakra+Petch:wght@500;600;700&display=swap"></noscript>
 <style>
 /* Layout: full-screen toy campus; a "passport" HUD (coins + tasks) floats top-left, the building card slides in on the right (bottom sheet on phones), mini-games open as a centered passport page. */
 :root{
@@ -788,12 +788,12 @@ document.addEventListener('error',e=>{ const im=e.target; if(!(im instanceof HTM
 
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
 <!-- 預先下載 three.js（必須放在 importmap 之後，否則 importmap 會失效） -->
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js">
 
 <script type="module">

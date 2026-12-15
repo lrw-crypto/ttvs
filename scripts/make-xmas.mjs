@@ -55,6 +55,17 @@ export async function makeXmas() {
   rep("pos[k+1]+=dt*(.8+seed[i]*1.6); pos[k]+=Math.sin(t*.6+seed[i]*20)*dt*.6; if(pos[k+1]>42){ pos[k+1]=0;",
       "pos[k+1]-=dt*(1.6+seed[i]*2.2); pos[k]+=Math.sin(t*.6+seed[i]*20)*dt*.9; if(pos[k+1]<0){ pos[k+1]=42;");
   rep("const N_M=reduceMotion?120:320", "const N_M=reduceMotion?260:900");
+  // 雪景：草地、屋頂、樹頂都積雪（只換顏色，道路保持灰色）
+  rep("g.fillStyle='#79cf4e'; g.fillRect(0,0,GPX,GPX);", "g.fillStyle='#edf2f9'; g.fillRect(0,0,GPX,GPX);");
+  rep("'#6fca4a'", "'#e2eaf4'", true); rep("'#7ad152'", "'#e6edf6'", true); rep("'#74bb52'", "'#e9f0f8'");
+  rep("i%2?'#6ad548':'#58c43a'", "i%2?'#f6f9fd':'#e4ebf5'");
+  rep("g.fillStyle='#7ccd4c'; g.fillRect(0,0,WPX,WPX);", "g.fillStyle='#edf2f9'; g.fillRect(0,0,WPX,WPX);");
+  rep("pick(['#74c844','#86d356','#6cbd3c','#98dc68','#a6e070'])", "pick(['#e9f0f8','#f3f7fc','#e2eaf4','#f7fafd','#dfe7f2'])");
+  rep("'rgba(60,110,40,.18)'", "'rgba(120,140,175,.16)'");
+  rep("roof:'#4b525b', roofDark:'#40474f'", "roof:'#e9eff7', roofDark:'#cbd5e3'");
+  rep("sph(g,.55,col,-.35,1.7,-.2,9);\n", "sph(g,.55,col,-.35,1.7,-.2,9); sph(g,.5,'#f7faff',.08,2.02,.06,9);\n");
+  rep("new THREE.PointsMaterial({size:1.1,map:spr,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})",
+      "new THREE.PointsMaterial({size:2.3,map:spr,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,fog:false})");
   // 每個角色戴聖誕帽
   rep('  g.userData={legs,arms,head};', `  { const hat=new THREE.Group(); hat.position.set(0,K==='frog'?.22:K==='alien'?.42:.3,-.02); hat.rotation.set(-.18,0,.18); head.add(hat);
     const hs2=K==='human'?1:1.08; hat.scale.setScalar(hs2);
