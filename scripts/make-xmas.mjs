@@ -17,7 +17,7 @@ export async function makeXmas() {
   };
   // 頁面在 /ttvs/xmas/，照片共用上一層的 media/
   rep('"media/', '"../media/', true); rep("'media/", "'../media/", true);
-  rep('<title>草商探索趣</title>', '<title>草商探索趣 · 聖誕版</title>');
+  rep('<title>草商探索趣</title>', '<title>草商探索趣 · 聖誕跨年特別版</title>');
   rep('<meta name="theme-color" content="#0d0919">', '<meta name="theme-color" content="#071226">');
   // 霓虹配色 → 聖誕配色（只動 MAGIC 樣式區塊與 3D 選取圈）
   const a = s.indexOf('<style id="magic-skin">'), b = s.indexOf('</style>', a);
@@ -35,7 +35,13 @@ export async function makeXmas() {
   rep('<p>CAOTUN · CAMPUS ARCANA</p>', '<p>CAOTUN · MERRY XMAS</p>');
   rep('<span class="two">CAMPUS ARCANA</span>', '<span class="two">MERRY CHRISTMAS</span>');
   rep('<p class="under">喚醒校園裡的魔法，找到你的方向</p>', '<p class="under">聖誕夜的校園，等你來探索</p>');
-  rep('<div class="mg-front">', '<div class="mg-front">\n      <span class="xm-badge"><svg viewBox="0 0 24 24"><path d="M12 2l1.6 4.4L18 4.8l-1.6 4.4L21 12l-4.6 2.8L18 19.2l-4.4-1.6L12 22l-1.6-4.4L6 19.2l1.6-4.4L3 12l4.6-2.8L6 4.8l4.4 1.6z"/></svg>聖誕限定</span>');
+  rep('<div class="mg-front">', '<div class="mg-front">\n      <span class="xm-badge"><svg viewBox="0 0 24 24"><path d="M12 2l1.6 4.4L18 4.8l-1.6 4.4L21 12l-4.6 2.8L18 19.2l-4.4-1.6L12 22l-1.6-4.4L6 19.2l1.6-4.4L3 12l4.6-2.8L6 4.8l4.4 1.6z"/></svg>聖誕跨年特別版</span>');
+  // 開場只留大標與角色選擇：置中、其餘透明看得到校園；加一行前 30 名小禮物與完成人數（xmas.js 更新）
+  rep('<div class="avatars" id="avatars"', '<p class="xm-gift" id="xmGift">完成全部任務，前 <b>30</b> 名可到<b>校長室</b>領小禮物</p>\n      <div class="avatars" id="avatars"');
+  rep('placeholder="輸入你的名字（可不填）"', 'placeholder="輸入你的名字（領禮物時核對用，可不填）"');
+  // 完成名次：聖誕跨年特別版另外計數（ev=xmas），前 30 名到校長室領取
+  rep("const PRIZE={limit:50,ev:'',redeem:'找中鼎文換小禮物',show:'把這個畫面給中鼎文看，就可以換小禮物囉。',where:'請在學校現場找中鼎文兌換',confirm:'以中鼎文現場確認為準',toast:'去找客服中鼎文換小禮物'};",
+      "const PRIZE={limit:30,ev:'xmas',redeem:'到校長室領小禮物',show:'把這個畫面帶到校長室，就可以領小禮物囉。',where:'請到校長室領取',confirm:'以校長室現場確認為準',toast:'點客服中鼎文看兌換憑證，帶到校長室領小禮物'};");
   // 3D：聖誕夜空、雪地補光、選取圈金色
   rep("top:{value:new THREE.Color('#4a63d8')},mid:{value:new THREE.Color('#a08cf2')},bottom:{value:new THREE.Color('#ffd3ec')}",
       "top:{value:new THREE.Color('#14275e')},mid:{value:new THREE.Color('#4f6fc2')},bottom:{value:new THREE.Color('#ffe2c4')}");

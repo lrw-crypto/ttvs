@@ -15,6 +15,10 @@
 
 https://lrw-crypto.github.io/ttvs/xmas/ 是聖誕限定版：配色換成金紅綠、校園飄雪結霜、中央草坪有聖誕樹、雪人和禮物，每個角色戴聖誕帽，畫面頂端有燈串。首頁 `/ttvs/` 維持原樣。
 
+開場畫面（2026-12-15 改成「聖誕跨年特別版」）：只留置中的大標、「聖誕跨年特別版」標籤、角色選擇和出發鈕，其他全透明，直接看得到後面的校園；開場時任務清單、金幣、名牌、廣播都先藏起來。
+
+聖誕跨年特別版的完成名次**另外計數**：網頁向名次網址多帶 `ev=xmas`，**前 30 名可到校長室領小禮物**，開場會顯示「已有 N 人完成 · 小禮物還剩 M 份」。名次存在存檔的 `rank_xmas`，和一般版（前 50 名找中鼎文）互不影響。這需要 Google Apps Script 換成新版 `Code.gs`（見下方「完成名次」）；還沒換之前，聖誕版查不到名次，畫面會顯示憑證並註明「以校長室現場確認為準」。文字與名額在 `scripts/make-xmas.mjs` 的 `const PRIZE=` 那一行。
+
 聖誕版**不要手改** `xmas/index.html`：它由 `scripts/make-xmas.mjs` 從首頁 `index.html` 產生，再套上 `xmas/xmas.css`（介面）與 `xmas/xmas.js`（3D 裝飾）。科別資料、任務、照片、存檔都和首頁共用，改首頁後執行 `npm run xmas`（`npm run build` 也會自動執行）就會同步；`npm test` 會檢查兩者是否同步。聖誕節後想收掉，刪除 `xmas/` 資料夾並拿掉 `build.mjs` 裡的聖誕段落即可。
 
 ## 角色
@@ -111,6 +115,7 @@ https://lrw-crypto.github.io/ttvs/xmas/ 是聖誕限定版：配色換成金紅�
 
 - 看完成人數：開 `/exec` 網址看 `finished`，或在編輯器執行 `showCount`。
 - 重新開一輪：執行 `resetCount`。
+- 聖誕跨年特別版：`/exec?ev=xmas` 看完成人數；只歸零聖誕版用 `resetXmas`（正式開放前執行一次）；名額改 `Code.gs` 的 `EVENTS.xmas.limit` 和 `scripts/make-xmas.mjs` 的 `const PRIZE=`。
 - 改小禮物名額：改 `Code.gs` 的 `PRIZE_LIMIT`；網頁的 `PRIZE_LIMIT` 也要改成一樣（`index.html` 搜尋 `const PRIZE_LIMIT`）。
 - 改完程式要「部署 → 管理部署作業 → 鉛筆 → 版本選『新版本』→ 部署」才會生效，網址不變。只按儲存不會更新線上版。
 

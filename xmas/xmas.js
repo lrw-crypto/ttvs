@@ -43,4 +43,10 @@
   // holly sprig on the main panels
   const holly='<svg class="xm-holly" viewBox="0 0 44 30" aria-hidden="true"><path d="M22 14C14 4 4 6 2 10c5 1 7 4 6 8 4-2 9-1 14-4z" fill="#1f8a4c"/><path d="M22 14c8-10 18-8 20-4-5 1-7 4-6 8-4-2-9-1-14-4z" fill="#2fbf71"/><circle cx="19" cy="16" r="3.2" fill="#ff3b5c"/><circle cx="25" cy="16" r="3.2" fill="#e01e44"/><circle cx="22" cy="20.5" r="3.2" fill="#ff3b5c"/></svg>';
   for(const sel of ['#start .panel','#card','#tasks']){ const p=document.querySelector(sel); if(p) p.insertAdjacentHTML('afterbegin',holly); }
+  // 開場：前 30 名小禮物，顯示目前完成人數（聖誕跨年特別版另外計數）
+  { const el=document.getElementById('xmGift');
+    const base=`完成全部 ${Q.length} 個任務，前 <b>${PRIZE_LIMIT}</b> 名可到<b>校長室</b>領小禮物`;
+    if(el){ el.innerHTML=base;
+      rankCall({}).then(st=>{ if(!st||!st.ok||typeof st.finished!=='number') return;
+        el.innerHTML=base+`<small>已有 ${st.finished} 人完成 · ${st.left>0?`小禮物還剩 ${st.left} 份`:'小禮物已經發送完畢'}</small>`; }); } }
 }

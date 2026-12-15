@@ -41,5 +41,41 @@ body{background:#071226}
 .cert h3::before{content:"❄ ";color:#fff}
 .cert h3::after{content:" ❄";color:#fff}
 
+/* ---- 開場：只留大標、角色選擇與出發鈕，置中；其餘全透明，看得到後面的校園 ---- */
+#start{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2.2vh;padding:4vh 16px;overflow:auto;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#start .mg-shade,#start .mg-glow,#start .mg-rune,#start .mg-scan,#start .mg-top,#start .mg-sigil,#start .mg-front .en,#start .mg-front .under,
+#start .mg-head,#start .hi,#start .lead,#start .tiny,#start .xm-holly{display:none!important}
+#start .mg-front{position:relative;left:auto;right:auto;top:auto;bottom:auto;max-width:none;display:flex;flex-direction:column;align-items:center;text-align:center;flex:none}
+#start .mg-front .logo{font-size:clamp(52px,11vh,120px);filter:drop-shadow(0 4px 14px rgba(4,10,30,.85))}
+#start .xm-badge{order:2;margin:14px 0 0;font-size:clamp(15px,2.4vh,22px);padding:10px 20px;letter-spacing:.2em}
+#start .panel{position:relative;left:auto;right:auto;top:auto;bottom:auto;transform:none;width:min(760px,100%);max-height:none;overflow:visible;flex:none;animation:none;
+  background:transparent!important;border:0!important;box-shadow:none!important;clip-path:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0;align-items:center;text-align:center;gap:14px}
+#start .panel::before,#start .panel::after{display:none!important}
+/* 開場時藏起遊戲介面（任務清單、金幣、名牌、廣播），只看到校園 */
+body:has(#start:not([hidden])) :is(#labels,#top,#tasks,#card,#radio,#toast,#xmLights){opacity:0!important;pointer-events:none!important}
+#start .mg-front .logo{opacity:1}
+#startBtn{background:linear-gradient(120deg,#c8102e,#ff3b5c 55%,#e0a316)!important;color:#fff!important;border:2px solid #ffe3a6!important;text-shadow:0 1px 3px rgba(0,0,0,.45);opacity:1!important}
+#contBtn{background:rgba(7,18,38,.8)!important;color:#fff!important;border:1px solid #ffd36a!important}
+.xm-gift{margin:0;padding:8px 18px;border-radius:999px;background:rgba(7,18,38,.62);border:1px solid rgba(255,211,106,.55);color:#fff;font:800 clamp(13px,1.9vh,16px)/1.5 var(--f-display);letter-spacing:.08em;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.xm-gift b{color:#ffd36a;margin:0 2px;white-space:nowrap}
+#start #nameIn::placeholder{color:#c9d6f0;opacity:1}
+.xm-gift small{display:block;font:700 12px/1.4 var(--f-body);color:#d8e6ff;letter-spacing:.06em}
+#start .avatars{width:100%;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#start .av{background:rgba(7,18,38,.66);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:13px;padding:8px 2px;text-shadow:0 1px 3px rgba(0,0,0,.7);cursor:pointer}
+#start .av:hover{border-color:#ffd36a;background:rgba(7,18,38,.8)}
+#start .av[aria-pressed="true"]{border:2px solid #ffd36a;background:rgba(200,16,46,.72);color:#fff;box-shadow:0 0 0 3px rgba(255,211,106,.35),0 0 20px rgba(255,211,106,.6)}
+#start .av img{width:64px;height:64px}
+#start .av::before{top:10px;width:62px;height:62px;margin-left:-31px}
+#nameIn{width:min(360px,100%);background:rgba(7,18,38,.72)}
+#start .row{width:min(360px,100%)}
+#start .row .btn{font-size:18px;padding:16px}
+@media (max-width:760px){
+  #start{justify-content:flex-start;gap:16px;padding-top:6vh}
+  #start .mg-front .logo{font-size:clamp(44px,13vw,72px)}
+  #start .avatars{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  #start .av img{width:52px;height:52px}
+  #start .av::before{width:50px;height:50px;margin-left:-25px}
+}
+
 @media (max-width:760px){ .xm-badge{font-size:12px;margin-bottom:10px} #xmLights{height:24px} }
 @media (prefers-reduced-motion: reduce){ #xmLights circle{animation:none!important} }
