@@ -771,13 +771,17 @@ body:has(#start:not([hidden])) :is(#labels,#top,#tasks,#card,#radio,#toast,#xmLi
   #start .av::before{width:50px;height:50px;margin-left:-25px}
 }
 
+/* 名次只領一次：已經有進度就只能繼續探索，不能重新領護照或清除進度 */
+#start .row:has(#contBtn:not([hidden])) #startBtn,#resetBtn{display:none!important}
+
 /* 跨年倒數 */
 #xmCount{position:fixed;right:16px;top:74px;z-index:7;pointer-events:none;padding:7px 16px;border-radius:999px;background:rgba(7,18,38,.72);border:1px solid rgba(255,211,106,.6);color:#fff;font:800 14px/1.2 var(--f-display);letter-spacing:.1em;white-space:nowrap;box-shadow:0 0 16px rgba(255,211,106,.35)}
 #xmCount b{color:#ffd36a;font-family:var(--f-num);margin:0 2px}
 body:has(#start:not([hidden])) #xmCount{top:16px;right:50%;transform:translateX(50%)}
+#xmFw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 /* 遊戲中的飄雪 */
 #xmSnow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-#xmSnow i{position:absolute;top:-3%;width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);opacity:0;animation:xSnow var(--d,12s) linear var(--w,0s) infinite}
+#xmSnow i{position:absolute;top:-3%;width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:#fff;opacity:0;will-change:transform,opacity;animation:xSnow var(--d,12s) linear var(--w,0s) infinite}
 @media (max-width:760px){ #xmCount{top:auto;right:50%;transform:translateX(50%);bottom:62px;font-size:12px;padding:6px 12px} body:has(#start:not([hidden])) #xmCount{top:auto;bottom:10px} }
 @media (prefers-reduced-motion: reduce){ #xmSnow{display:none} }
 
@@ -1064,7 +1068,7 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(34,1,0.5,900);
 let controls=null;
 if(renderer){
-  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.3;
   controls=new OrbitControls(camera,canvas);
@@ -1150,7 +1154,7 @@ const rim=new THREE.DirectionalLight('#9fc4ff',.8); rim.position.set(-60,40,-50)
 const pinkFill=new THREE.DirectionalLight('#ffb36b',.5); pinkFill.position.set(70,20,-30); scene.add(pinkFill);
 const sun=new THREE.DirectionalLight('#ffd9c2',2.1); sun.position.set(45,80,40); sun.castShadow=true;
 // floating magic motes (cyan + magenta), drifting upward over the campus
-{ const N_M=reduceMotion?260:900, pos=new Float32Array(N_M*3), col=new Float32Array(N_M*3), seed=new Float32Array(N_M);
+{ const N_M=reduceMotion?200:600, pos=new Float32Array(N_M*3), col=new Float32Array(N_M*3), seed=new Float32Array(N_M);
   const cA=new THREE.Color('#ffffff'), cB=new THREE.Color('#e6f0ff');
   for(let i=0;i<N_M;i++){ pos[i*3]=rnd(-110,110); pos[i*3+1]=rnd(0,40); pos[i*3+2]=rnd(-110,110); seed[i]=Math.random(); (i%3?cA:cB).toArray(col,i*3); }
   const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3)); g.setAttribute('color',new THREE.BufferAttribute(col,3));
@@ -2195,7 +2199,7 @@ $('#pass').addEventListener('click',e=>{
 function renderAvatars(){ $('#avatars').innerHTML=AVATARS.map(a=>`<button class="av" data-a="${a.id}" aria-pressed="${ST.avatar===a.id}">${avaSVG(a.id)}${a.label}</button>`).join(''); }
 $('#avatars').addEventListener('click',e=>{ const b=e.target.closest('.av'); if(!b) return; ST.avatar=b.dataset.a; renderAvatars(); });
 function begin(){ ST.name=$('#nameIn').value.trim().slice(0,10); save(); $('#start').hidden=true; started=true; if(controls) controls.autoRotate=false; makePlayer(); refreshLabels(); home(); toast('點任何一棟建築就能開始探索！'); }
-$('#startBtn').addEventListener('click',()=>{ if(!$('#contBtn').hidden && ST.done.length){ ST.done=[]; ST.hearts=[]; } begin(); renderTasks(); });
+$('#startBtn').addEventListener('click',()=>{ begin(); renderTasks(); });
 $('#contBtn').addEventListener('click',begin);
 if(ST.done.length){ $('#contBtn').hidden=false; $('#contBtn').innerHTML=`<span class="coin"></span> 繼續探索（${ST.done.length} 枚金幣）`; $('#startBtn').textContent='重新領一本護照'; }
 if(!$('#nameIn').value) $('#nameIn').value=ST.name||'';
@@ -2277,14 +2281,13 @@ if(window.__queued){ const b=document.getElementById(window.__queued); b.disable
   for(const [r,h,y] of tiers){ const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),M('#1f7a46')); c.position.y=y; c.castShadow=true; T.add(c);
     const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.98,h*.28,14,1,true),M('#f4f8ff')); sn.position.y=y+h*.36; T.add(sn); }
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.75),new THREE.MeshBasicMaterial({color:'#ffd36a',toneMapped:false})); star.position.y=11.1; T.add(star);
-  const starLight=new THREE.PointLight('#ffd36a',30,30,1.6); starLight.position.y=11.1; T.add(starLight);
-  const bulbCols=['#ff3b5c','#ffd36a','#4fe08a','#6fc8ff','#ffffff'], bulbs=[];
+  const bulbCols=['#ff3b5c','#ffd36a','#4fe08a','#6fc8ff','#ffffff'], bulbs=[], bulbMat=bulbCols.map(c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}));
   for(let i=0;i<90;i++){ const k=i/90, y=1.6+k*8.4, r=4.3*(1-k*.86)+.15, a=k*Math.PI*2*6.5;
-    const b=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:bulbCols[i%5],toneMapped:false}));
+    const b=new THREE.Mesh(geo('xBulbT',()=>new THREE.SphereGeometry(.13,8,6)),bulbMat[i%5]); b.userData.c=i%5;
     b.position.set(Math.cos(a)*r,y,Math.sin(a)*r); b.userData.ph=Math.random()*6; T.add(b); bulbs.push(b); }
   const ornCols=['#ff3b5c','#ffd36a','#c8d4ff'];
   for(let i=0;i<26;i++){ const k=Math.random(), y=2+k*7.4, r=4.1*(1-k*.86), a=Math.random()*Math.PI*2;
-    const o=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),new THREE.MeshStandardMaterial({color:ornCols[i%3],metalness:.6,roughness:.25})); o.position.set(Math.cos(a)*r,y,Math.sin(a)*r); T.add(o); }
+    const o=new THREE.Mesh(geo('xOrn',()=>new THREE.SphereGeometry(.26,10,8)),M(ornCols[i%3],{metalness:.6,roughness:.25})); o.position.set(Math.cos(a)*r,y,Math.sin(a)*r); T.add(o); }
   const giftCols=[['#ff3b5c','#ffd36a'],['#1f8a4c','#ffffff'],['#2f63d6','#ffd36a'],['#ffd36a','#ff3b5c'],['#ffffff','#ff3b5c'],['#8b5cf6','#ffffff']];
   giftCols.forEach(([box,rib],i)=>{ const a=i/giftCols.length*Math.PI*2+.4, s=.8+Math.random()*.6, gx=Math.cos(a)*4.8, gz=Math.sin(a)*4.8;
     const g=new THREE.Mesh(new THREE.BoxGeometry(s,s*.8,s),M(box)); g.position.set(gx,s*.4,gz); g.rotation.y=a; g.castShadow=true; T.add(g);
@@ -2305,10 +2308,10 @@ if(window.__queued){ const b=document.getElementById(window.__queued); b.disable
   // 小聖誕樹排在中央大道兩側與草坪邊，樹頂一顆金星
   const miniTree=(x,z,s)=>{ const G=new THREE.Group(); G.position.set(x,0,z); G.scale.setScalar(s); CAMP.add(G);
     const tk=new THREE.Mesh(geo('xTrunk',()=>new THREE.CylinderGeometry(.18,.22,.7,8)),M('#6b4226')); tk.position.y=.35; G.add(tk);
-    [[1.3,1.4,1.2],[1,1.2,2],[.65,1,2.7]].forEach(([r,h,y])=>{ const c=new THREE.Mesh(geo('xCone'+r,()=>new THREE.ConeGeometry(r,h,10)),M('#1f7a46')); c.position.y=y; c.castShadow=true; G.add(c);
+    [[1.3,1.4,1.2],[1,1.2,2],[.65,1,2.7]].forEach(([r,h,y])=>{ const c=new THREE.Mesh(geo('xCone'+r,()=>new THREE.ConeGeometry(r,h,10)),M('#1f7a46')); c.position.y=y; G.add(c);
       const sn=new THREE.Mesh(geo('xSnowCap'+r,()=>new THREE.ConeGeometry(r*.6,h*.4,10)),M('#f4f8ff')); sn.position.y=y+h*.32; G.add(sn); });
     const st=new THREE.Mesh(geo('xStar',()=>new THREE.OctahedronGeometry(.28)),new THREE.MeshBasicMaterial({color:'#ffd36a',toneMapped:false})); st.position.y=3.4; G.add(st);
-    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, y=1+(i%3)*.75, r=1.15-(i%3)*.32; const bb=new THREE.Mesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),new THREE.MeshBasicMaterial({color:bulbCols[i%5],toneMapped:false})); bb.position.set(Math.cos(a)*r,y,Math.sin(a)*r); bb.userData.ph=Math.random()*6; G.add(bb); bulbs.push(bb); } };
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, y=1+(i%3)*.75, r=1.15-(i%3)*.32; const bb=new THREE.Mesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),bulbMat[i%5]); bb.userData.c=i%5; bb.position.set(Math.cos(a)*r,y,Math.sin(a)*r); bb.userData.ph=Math.random()*6; G.add(bb); bulbs.push(bb); } };
   for(let x=-46;x<=-32;x+=4.5){ miniTree(x,4.6,1.1); miniTree(x,-4.6,1.1); }
   for(const x of [-1,5,27,34]){ miniTree(x,2.9,.9); miniTree(x,-2.9,.9); }
   // ---- 跨年：天空的「2027 新年快樂」看板與煙火 ----
@@ -2322,18 +2325,35 @@ if(window.__queued){ const b=document.getElementById(window.__queued); b.disable
       c.shadowColor='rgba(255,59,92,.9)'; c.fillStyle='#ffffff'; c.font='900 92px "Noto Sans TC",sans-serif'; c.fillText('新年快樂 · 聖誕快樂',w/2,h*.78);
     },1024,320),transparent:true,depthWrite:false,fog:false}));
   banner.scale.set(44,13.75,1); banner.position.set(0,26,-34); banner.renderOrder=5; sky.add(banner);
-  const FW_N=reduceMotion?0:4, FW_P=70, fwCols=['#ffb800','#ff1f4b','#14c75a','#1e88ff','#b14dff','#ff5fb0'], fws=[];
-  for(let f=0;f<FW_N;f++){ const pos=new Float32Array(FW_P*3), vel=new Float32Array(FW_P*3); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    const m=new THREE.PointsMaterial({size:3,color:fwCols[f],transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false});
-    const pts=new THREE.Points(g,m); pts.frustumCulled=false; sky.add(pts); fws.push({pos,vel,g,m,t:-f*1.3-.5}); }
-  const boom=w=>{ const cx=rnd(-55,55), cy=rnd(34,52), cz=rnd(-50,30), sp=rnd(9,14); w.m.color.set(pick(fwCols));
-    for(let i=0;i<FW_P;i++){ const u=Math.random()*2-1, a=Math.random()*Math.PI*2, r=Math.sqrt(1-u*u); w.pos.set([cx,cy,cz],i*3); w.vel.set([r*Math.cos(a)*sp,u*sp,r*Math.sin(a)*sp],i*3); } };
-  anim.push((t,dt)=>{ if(!dt) return; banner.position.y=26+Math.sin(t*.8)*.8; banner.visible=started;
-    for(const w of fws){ if(w.t<0){ w.t+=dt; if(w.t<0) continue; boom(w); } else w.t+=dt;
-      if(w.t>2.6){ w.t=-rnd(.3,2.2); w.m.opacity=0; continue; }
-      for(let i=0;i<FW_P*3;i+=3){ w.pos[i]+=w.vel[i]*dt; w.pos[i+1]+=w.vel[i+1]*dt; w.pos[i+2]+=w.vel[i+2]*dt; w.vel[i]*=.97; w.vel[i+1]=w.vel[i+1]*.97-5*dt; w.vel[i+2]*=.97; }
-      w.g.attributes.position.needsUpdate=true; w.m.opacity=Math.max(0,1-w.t/2.6); } });
-  anim.push((t)=>{ for(const b of bulbs) b.visible=Math.sin(t*2.2+b.userData.ph)>-.55; star.rotation.y=t*.8; starLight.intensity=26+6*Math.sin(t*3); });
+  anim.push((t)=>{ banner.position.y=26+Math.sin(t*.8)*.8; banner.visible=started; });
+  // 煙火：畫在螢幕上方的 2D 畫布，彩色線條往外放射、拖著漸暗的尾巴（比 3D 細線清楚，也比較省效能）
+  if(!reduceMotion){ const cv=document.createElement('canvas'); cv.id='xmFw'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
+    const cx=cv.getContext('2d'), cols=['#ffcf33','#ff2d55','#18c964','#2b8cff','#b44dff','#ff5fb3','#ff8a00'], bursts=[];
+    let W=0,H=0,dpr=1; const fit=()=>{ dpr=Math.min(devicePixelRatio,1.5); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }; fit(); addEventListener('resize',fit);
+    let next=0, last=0;
+    const spawn=now=>{ const x=W*rnd(.12,.88), y=H*rnd(.1,.38), n=W<760?32:48, sp=Math.min(W,H)*rnd(.22,.32), cs=[pick(cols),pick(cols)];
+      const ps=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+rnd(-.08,.08), k=sp*rnd(.75,1.05); ps.push({vx:Math.cos(a)*k,vy:Math.sin(a)*k,c:cs[i%2]}); }
+      bursts.push({x,y,t0:now,ps}); };
+    const pos=(b,p,t)=>{ const e=(1-Math.exp(-2.4*t))/2.4; return [b.x+p.vx*e, b.y+p.vy*e+H*.05*t*t]; };
+    const frame=now=>{ requestAnimationFrame(frame);
+      if(now-last<33) return; last=now; // 約 30 fps
+      cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+      if(!started||document.hidden){ bursts.length=0; return; }
+      if(now>next){ spawn(now); next=now+rnd(700,1600); }
+      cx.lineCap='round';
+      for(let j=bursts.length-1;j>=0;j--){ const b=bursts[j], t=(now-b.t0)/1000; if(t>2.2){ bursts.splice(j,1); continue; }
+        const al=t<1.2?1:Math.max(0,1-(t-1.2)); const tail=Math.max(0,t-.32);
+        for(const p of b.ps){ const [x1,y1]=pos(b,p,t), [x0,y0]=pos(b,p,tail);
+          const g=cx.createLinearGradient(x0,y0,x1,y1); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,p.c);
+          cx.globalAlpha=al; cx.strokeStyle=g; cx.lineWidth=W<760?2:3; cx.beginPath(); cx.moveTo(x0,y0); cx.lineTo(x1,y1); cx.stroke();
+          cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x1,y1,W<760?1.4:2,0,7); cx.fill(); }
+        if(t<.25){ cx.globalAlpha=1-t/.25; cx.fillStyle='#fff7d6'; cx.beginPath(); cx.arc(b.x,b.y,18*(1-t/.25)+4,0,7); cx.fill(); } }
+      cx.globalAlpha=1; };
+    requestAnimationFrame(frame); }
+  scene.updateMatrixWorld(true);
+  const bulbInst=bulbMat.map((m,c)=>{ const list=bulbs.filter(b=>b.userData.c===c); const im=new THREE.InstancedMesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),m,list.length);
+    list.forEach((b,i)=>{ const mm=b.matrixWorld.clone(); im.setMatrixAt(i,mm); b.parent.remove(b); }); im.frustumCulled=false; scene.add(im); return im; });
+  anim.push((t)=>{ bulbInst.forEach((im,c)=>{ im.visible=Math.sin(t*2.2+c*1.3)>-.55; }); star.rotation.y=t*.8; });
   // light string across the top of the screen
   { const el=document.createElement('div'); el.id='xmLights'; let c='', w='';
     for(let i=0;i<=40;i++){ const x=i*2.5, y=8+Math.sin(i*.8)*5; w+=(i?'L':'M')+x+' '+y; if(i) c+=`<circle cx="${x}" cy="${y+3}" r="1.25" fill="${bulbCols[i%4]}" style="--dl:${(i%5)*.3}s"/>`; }
@@ -2351,7 +2371,7 @@ if(window.__queued){ const b=document.getElementById(window.__queued); b.disable
     tick(); setInterval(tick,1000); }
   // 遊戲畫面也飄雪（CSS，很輕）
   { const el=document.createElement('div'); el.id='xmSnow'; el.setAttribute('aria-hidden','true'); let h='';
-    for(let i=0;i<(reduceMotion?0:46);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
+    for(let i=0;i<(reduceMotion?0:28);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
     el.innerHTML=h; document.body.appendChild(el); }
   // 開場：前 30 名小禮物，顯示目前完成人數（聖誕跨年特別版另外計數）
   { const el=document.getElementById('xmGift');
