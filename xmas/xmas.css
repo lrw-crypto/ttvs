@@ -77,13 +77,17 @@ body:has(#start:not([hidden])) :is(#labels,#top,#tasks,#card,#radio,#toast,#xmLi
   #start .av::before{width:50px;height:50px;margin-left:-25px}
 }
 
+/* 名次只領一次：已經有進度就只能繼續探索，不能重新領護照或清除進度 */
+#start .row:has(#contBtn:not([hidden])) #startBtn,#resetBtn{display:none!important}
+
 /* 跨年倒數 */
 #xmCount{position:fixed;right:16px;top:74px;z-index:7;pointer-events:none;padding:7px 16px;border-radius:999px;background:rgba(7,18,38,.72);border:1px solid rgba(255,211,106,.6);color:#fff;font:800 14px/1.2 var(--f-display);letter-spacing:.1em;white-space:nowrap;box-shadow:0 0 16px rgba(255,211,106,.35)}
 #xmCount b{color:#ffd36a;font-family:var(--f-num);margin:0 2px}
 body:has(#start:not([hidden])) #xmCount{top:16px;right:50%;transform:translateX(50%)}
+#xmFw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 /* 遊戲中的飄雪 */
 #xmSnow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
-#xmSnow i{position:absolute;top:-3%;width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:#fff;box-shadow:0 0 6px rgba(255,255,255,.8);opacity:0;animation:xSnow var(--d,12s) linear var(--w,0s) infinite}
+#xmSnow i{position:absolute;top:-3%;width:var(--s,5px);height:var(--s,5px);border-radius:50%;background:#fff;opacity:0;will-change:transform,opacity;animation:xSnow var(--d,12s) linear var(--w,0s) infinite}
 @media (max-width:760px){ #xmCount{top:auto;right:50%;transform:translateX(50%);bottom:62px;font-size:12px;padding:6px 12px} body:has(#start:not([hidden])) #xmCount{top:auto;bottom:10px} }
 @media (prefers-reduced-motion: reduce){ #xmSnow{display:none} }
 

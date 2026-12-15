@@ -9,14 +9,13 @@
   for(const [r,h,y] of tiers){ const c=new THREE.Mesh(new THREE.ConeGeometry(r,h,14),M('#1f7a46')); c.position.y=y; c.castShadow=true; T.add(c);
     const sn=new THREE.Mesh(new THREE.ConeGeometry(r*.98,h*.28,14,1,true),M('#f4f8ff')); sn.position.y=y+h*.36; T.add(sn); }
   const star=new THREE.Mesh(new THREE.OctahedronGeometry(.75),new THREE.MeshBasicMaterial({color:'#ffd36a',toneMapped:false})); star.position.y=11.1; T.add(star);
-  const starLight=new THREE.PointLight('#ffd36a',30,30,1.6); starLight.position.y=11.1; T.add(starLight);
-  const bulbCols=['#ff3b5c','#ffd36a','#4fe08a','#6fc8ff','#ffffff'], bulbs=[];
+  const bulbCols=['#ff3b5c','#ffd36a','#4fe08a','#6fc8ff','#ffffff'], bulbs=[], bulbMat=bulbCols.map(c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false}));
   for(let i=0;i<90;i++){ const k=i/90, y=1.6+k*8.4, r=4.3*(1-k*.86)+.15, a=k*Math.PI*2*6.5;
-    const b=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:bulbCols[i%5],toneMapped:false}));
+    const b=new THREE.Mesh(geo('xBulbT',()=>new THREE.SphereGeometry(.13,8,6)),bulbMat[i%5]); b.userData.c=i%5;
     b.position.set(Math.cos(a)*r,y,Math.sin(a)*r); b.userData.ph=Math.random()*6; T.add(b); bulbs.push(b); }
   const ornCols=['#ff3b5c','#ffd36a','#c8d4ff'];
   for(let i=0;i<26;i++){ const k=Math.random(), y=2+k*7.4, r=4.1*(1-k*.86), a=Math.random()*Math.PI*2;
-    const o=new THREE.Mesh(new THREE.SphereGeometry(.26,12,10),new THREE.MeshStandardMaterial({color:ornCols[i%3],metalness:.6,roughness:.25})); o.position.set(Math.cos(a)*r,y,Math.sin(a)*r); T.add(o); }
+    const o=new THREE.Mesh(geo('xOrn',()=>new THREE.SphereGeometry(.26,10,8)),M(ornCols[i%3],{metalness:.6,roughness:.25})); o.position.set(Math.cos(a)*r,y,Math.sin(a)*r); T.add(o); }
   const giftCols=[['#ff3b5c','#ffd36a'],['#1f8a4c','#ffffff'],['#2f63d6','#ffd36a'],['#ffd36a','#ff3b5c'],['#ffffff','#ff3b5c'],['#8b5cf6','#ffffff']];
   giftCols.forEach(([box,rib],i)=>{ const a=i/giftCols.length*Math.PI*2+.4, s=.8+Math.random()*.6, gx=Math.cos(a)*4.8, gz=Math.sin(a)*4.8;
     const g=new THREE.Mesh(new THREE.BoxGeometry(s,s*.8,s),M(box)); g.position.set(gx,s*.4,gz); g.rotation.y=a; g.castShadow=true; T.add(g);
@@ -37,10 +36,10 @@
   // 小聖誕樹排在中央大道兩側與草坪邊，樹頂一顆金星
   const miniTree=(x,z,s)=>{ const G=new THREE.Group(); G.position.set(x,0,z); G.scale.setScalar(s); CAMP.add(G);
     const tk=new THREE.Mesh(geo('xTrunk',()=>new THREE.CylinderGeometry(.18,.22,.7,8)),M('#6b4226')); tk.position.y=.35; G.add(tk);
-    [[1.3,1.4,1.2],[1,1.2,2],[.65,1,2.7]].forEach(([r,h,y])=>{ const c=new THREE.Mesh(geo('xCone'+r,()=>new THREE.ConeGeometry(r,h,10)),M('#1f7a46')); c.position.y=y; c.castShadow=true; G.add(c);
+    [[1.3,1.4,1.2],[1,1.2,2],[.65,1,2.7]].forEach(([r,h,y])=>{ const c=new THREE.Mesh(geo('xCone'+r,()=>new THREE.ConeGeometry(r,h,10)),M('#1f7a46')); c.position.y=y; G.add(c);
       const sn=new THREE.Mesh(geo('xSnowCap'+r,()=>new THREE.ConeGeometry(r*.6,h*.4,10)),M('#f4f8ff')); sn.position.y=y+h*.32; G.add(sn); });
     const st=new THREE.Mesh(geo('xStar',()=>new THREE.OctahedronGeometry(.28)),new THREE.MeshBasicMaterial({color:'#ffd36a',toneMapped:false})); st.position.y=3.4; G.add(st);
-    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, y=1+(i%3)*.75, r=1.15-(i%3)*.32; const bb=new THREE.Mesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),new THREE.MeshBasicMaterial({color:bulbCols[i%5],toneMapped:false})); bb.position.set(Math.cos(a)*r,y,Math.sin(a)*r); bb.userData.ph=Math.random()*6; G.add(bb); bulbs.push(bb); } };
+    for(let i=0;i<8;i++){ const a=i/8*Math.PI*2, y=1+(i%3)*.75, r=1.15-(i%3)*.32; const bb=new THREE.Mesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),bulbMat[i%5]); bb.userData.c=i%5; bb.position.set(Math.cos(a)*r,y,Math.sin(a)*r); bb.userData.ph=Math.random()*6; G.add(bb); bulbs.push(bb); } };
   for(let x=-46;x<=-32;x+=4.5){ miniTree(x,4.6,1.1); miniTree(x,-4.6,1.1); }
   for(const x of [-1,5,27,34]){ miniTree(x,2.9,.9); miniTree(x,-2.9,.9); }
   // ---- 跨年：天空的「2027 新年快樂」看板與煙火 ----
@@ -54,18 +53,35 @@
       c.shadowColor='rgba(255,59,92,.9)'; c.fillStyle='#ffffff'; c.font='900 92px "Noto Sans TC",sans-serif'; c.fillText('新年快樂 · 聖誕快樂',w/2,h*.78);
     },1024,320),transparent:true,depthWrite:false,fog:false}));
   banner.scale.set(44,13.75,1); banner.position.set(0,26,-34); banner.renderOrder=5; sky.add(banner);
-  const FW_N=reduceMotion?0:4, FW_P=70, fwCols=['#ffb800','#ff1f4b','#14c75a','#1e88ff','#b14dff','#ff5fb0'], fws=[];
-  for(let f=0;f<FW_N;f++){ const pos=new Float32Array(FW_P*3), vel=new Float32Array(FW_P*3); const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(pos,3));
-    const m=new THREE.PointsMaterial({size:3,color:fwCols[f],transparent:true,opacity:0,depthWrite:false,fog:false,toneMapped:false});
-    const pts=new THREE.Points(g,m); pts.frustumCulled=false; sky.add(pts); fws.push({pos,vel,g,m,t:-f*1.3-.5}); }
-  const boom=w=>{ const cx=rnd(-55,55), cy=rnd(34,52), cz=rnd(-50,30), sp=rnd(9,14); w.m.color.set(pick(fwCols));
-    for(let i=0;i<FW_P;i++){ const u=Math.random()*2-1, a=Math.random()*Math.PI*2, r=Math.sqrt(1-u*u); w.pos.set([cx,cy,cz],i*3); w.vel.set([r*Math.cos(a)*sp,u*sp,r*Math.sin(a)*sp],i*3); } };
-  anim.push((t,dt)=>{ if(!dt) return; banner.position.y=26+Math.sin(t*.8)*.8; banner.visible=started;
-    for(const w of fws){ if(w.t<0){ w.t+=dt; if(w.t<0) continue; boom(w); } else w.t+=dt;
-      if(w.t>2.6){ w.t=-rnd(.3,2.2); w.m.opacity=0; continue; }
-      for(let i=0;i<FW_P*3;i+=3){ w.pos[i]+=w.vel[i]*dt; w.pos[i+1]+=w.vel[i+1]*dt; w.pos[i+2]+=w.vel[i+2]*dt; w.vel[i]*=.97; w.vel[i+1]=w.vel[i+1]*.97-5*dt; w.vel[i+2]*=.97; }
-      w.g.attributes.position.needsUpdate=true; w.m.opacity=Math.max(0,1-w.t/2.6); } });
-  anim.push((t)=>{ for(const b of bulbs) b.visible=Math.sin(t*2.2+b.userData.ph)>-.55; star.rotation.y=t*.8; starLight.intensity=26+6*Math.sin(t*3); });
+  anim.push((t)=>{ banner.position.y=26+Math.sin(t*.8)*.8; banner.visible=started; });
+  // 煙火：畫在螢幕上方的 2D 畫布，彩色線條往外放射、拖著漸暗的尾巴（比 3D 細線清楚，也比較省效能）
+  if(!reduceMotion){ const cv=document.createElement('canvas'); cv.id='xmFw'; cv.setAttribute('aria-hidden','true'); document.body.appendChild(cv);
+    const cx=cv.getContext('2d'), cols=['#ffcf33','#ff2d55','#18c964','#2b8cff','#b44dff','#ff5fb3','#ff8a00'], bursts=[];
+    let W=0,H=0,dpr=1; const fit=()=>{ dpr=Math.min(devicePixelRatio,1.5); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }; fit(); addEventListener('resize',fit);
+    let next=0, last=0;
+    const spawn=now=>{ const x=W*rnd(.12,.88), y=H*rnd(.1,.38), n=W<760?32:48, sp=Math.min(W,H)*rnd(.22,.32), cs=[pick(cols),pick(cols)];
+      const ps=[]; for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+rnd(-.08,.08), k=sp*rnd(.75,1.05); ps.push({vx:Math.cos(a)*k,vy:Math.sin(a)*k,c:cs[i%2]}); }
+      bursts.push({x,y,t0:now,ps}); };
+    const pos=(b,p,t)=>{ const e=(1-Math.exp(-2.4*t))/2.4; return [b.x+p.vx*e, b.y+p.vy*e+H*.05*t*t]; };
+    const frame=now=>{ requestAnimationFrame(frame);
+      if(now-last<33) return; last=now; // 約 30 fps
+      cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+      if(!started||document.hidden){ bursts.length=0; return; }
+      if(now>next){ spawn(now); next=now+rnd(700,1600); }
+      cx.lineCap='round';
+      for(let j=bursts.length-1;j>=0;j--){ const b=bursts[j], t=(now-b.t0)/1000; if(t>2.2){ bursts.splice(j,1); continue; }
+        const al=t<1.2?1:Math.max(0,1-(t-1.2)); const tail=Math.max(0,t-.32);
+        for(const p of b.ps){ const [x1,y1]=pos(b,p,t), [x0,y0]=pos(b,p,tail);
+          const g=cx.createLinearGradient(x0,y0,x1,y1); g.addColorStop(0,'rgba(255,255,255,0)'); g.addColorStop(1,p.c);
+          cx.globalAlpha=al; cx.strokeStyle=g; cx.lineWidth=W<760?2:3; cx.beginPath(); cx.moveTo(x0,y0); cx.lineTo(x1,y1); cx.stroke();
+          cx.fillStyle='#fff'; cx.beginPath(); cx.arc(x1,y1,W<760?1.4:2,0,7); cx.fill(); }
+        if(t<.25){ cx.globalAlpha=1-t/.25; cx.fillStyle='#fff7d6'; cx.beginPath(); cx.arc(b.x,b.y,18*(1-t/.25)+4,0,7); cx.fill(); } }
+      cx.globalAlpha=1; };
+    requestAnimationFrame(frame); }
+  scene.updateMatrixWorld(true);
+  const bulbInst=bulbMat.map((m,c)=>{ const list=bulbs.filter(b=>b.userData.c===c); const im=new THREE.InstancedMesh(geo('xBulb',()=>new THREE.SphereGeometry(.12,6,5)),m,list.length);
+    list.forEach((b,i)=>{ const mm=b.matrixWorld.clone(); im.setMatrixAt(i,mm); b.parent.remove(b); }); im.frustumCulled=false; scene.add(im); return im; });
+  anim.push((t)=>{ bulbInst.forEach((im,c)=>{ im.visible=Math.sin(t*2.2+c*1.3)>-.55; }); star.rotation.y=t*.8; });
   // light string across the top of the screen
   { const el=document.createElement('div'); el.id='xmLights'; let c='', w='';
     for(let i=0;i<=40;i++){ const x=i*2.5, y=8+Math.sin(i*.8)*5; w+=(i?'L':'M')+x+' '+y; if(i) c+=`<circle cx="${x}" cy="${y+3}" r="1.25" fill="${bulbCols[i%4]}" style="--dl:${(i%5)*.3}s"/>`; }
@@ -83,7 +99,7 @@
     tick(); setInterval(tick,1000); }
   // 遊戲畫面也飄雪（CSS，很輕）
   { const el=document.createElement('div'); el.id='xmSnow'; el.setAttribute('aria-hidden','true'); let h='';
-    for(let i=0;i<(reduceMotion?0:46);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
+    for(let i=0;i<(reduceMotion?0:28);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
     el.innerHTML=h; document.body.appendChild(el); }
   // 開場：前 30 名小禮物，顯示目前完成人數（聖誕跨年特別版另外計數）
   { const el=document.getElementById('xmGift');
