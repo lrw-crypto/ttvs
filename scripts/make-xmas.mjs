@@ -40,8 +40,8 @@ export async function makeXmas() {
   rep('<div class="avatars" id="avatars"', '<p class="xm-gift" id="xmGift">完成全部任務，前 <b>30</b> 名可到<b>校長室</b>領小禮物</p>\n      <div class="avatars" id="avatars"');
   rep('placeholder="輸入你的名字（可不填）"', 'placeholder="輸入你的名字（領禮物時核對用，可不填）"');
   // 完成名次：聖誕跨年特別版另外計數（ev=xmas），前 30 名到校長室領取
-  rep("const PRIZE={limit:50,ev:'',redeem:'找中鼎文換小禮物',show:'把這個畫面給中鼎文看，就可以換小禮物囉。',where:'請在學校現場找中鼎文兌換',confirm:'以中鼎文現場確認為準',toast:'去找客服中鼎文換小禮物'};",
-      "const PRIZE={limit:30,ev:'xmas',redeem:'到校長室領小禮物',show:'把這個畫面帶到校長室，就可以領小禮物囉。',where:'請到校長室領取',confirm:'以校長室現場確認為準',toast:'點客服中鼎文看兌換憑證，帶到校長室領小禮物'};");
+  rep("const PRIZE={limit:50,ev:'',redeem:'找中鼎文換小禮物',show:'把這個畫面給中鼎文看，就可以換小禮物囉。',where:'請在學校現場找中鼎文兌換',confirm:'以中鼎文現場確認為準',toast:'去找客服中鼎文換小禮物',over:'禮物已經發送完畢，謝謝你的探索！',overNote:'你已經走遍草商的每個角落，護照上的印章都還在喔。',overToast:'禮物已經發送完畢',outHead:'禮物已經發送完畢！'};",
+      "const PRIZE={limit:30,ev:'xmas',redeem:'到校長室領小禮物',show:'把這個畫面帶到校長室，就可以領小禮物囉。',where:'請到校長室領取',confirm:'以校長室現場確認為準',toast:'點客服中鼎文看兌換憑證，帶到校長室領小禮物',over:'<b>不好意思，禮物已經發放完畢，謝謝參與！</b>',overNote:'你已經走遍草商的每個角落，護照上的印章都還在，祝你聖誕快樂、新年快樂！',overToast:'不好意思，禮物已經發放完畢，謝謝參與',outHead:'不好意思，禮物已經發放完畢，謝謝參與！'};");
   // 3D：聖誕夜空、雪地補光、選取圈金色
   rep("top:{value:new THREE.Color('#4a63d8')},mid:{value:new THREE.Color('#a08cf2')},bottom:{value:new THREE.Color('#ffd3ec')}",
       "top:{value:new THREE.Color('#14275e')},mid:{value:new THREE.Color('#4f6fc2')},bottom:{value:new THREE.Color('#ffe2c4')}");

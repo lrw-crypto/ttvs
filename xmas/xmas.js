@@ -90,5 +90,5 @@
     const base=`完成全部 ${Q.length} 個任務，前 <b>${PRIZE_LIMIT}</b> 名可到<b>校長室</b>領小禮物`;
     if(el){ el.innerHTML=base;
       rankCall({}).then(st=>{ if(!st||!st.ok||typeof st.finished!=='number') return;
-        el.innerHTML=base+`<small>已有 ${st.finished} 人完成 · ${st.left>0?`小禮物還剩 ${st.left} 份`:'小禮物已經發送完畢'}</small>`; }); } }
+        el.innerHTML=base+`<small>已有 ${st.finished} 人完成 · ${st.left>0?`小禮物還剩 ${st.left} 份`:'不好意思，禮物已經發放完畢，謝謝參與'}</small>`; }); } }
 }
