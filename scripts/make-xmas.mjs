@@ -39,6 +39,9 @@ export async function makeXmas() {
   // 開場只留大標與角色選擇：置中、其餘透明看得到校園；加一行前 30 名小禮物與完成人數（xmas.js 更新）
   rep('<div class="avatars" id="avatars"', '<p class="xm-gift" id="xmGift">完成全部任務，前 <b>30</b> 名可到<b>校長室</b>領小禮物</p>\n      <div class="avatars" id="avatars"');
   rep('placeholder="輸入你的名字（可不填）"', 'placeholder="輸入你的名字（領禮物時核對用，可不填）"');
+  // 聖誕跨年特別版用新版 Code.gs 的部署網址（支援 ev=xmas）；一般版首頁仍用原本的網址
+  rep('<meta name="caotun-rank-api" content="https://script.google.com/macros/s/AKfycbzS8DBlq0p1D0ZDb0apBa0d9yTIEfMKHQ_tvR2ZaAw1abFEZwwAHTyjv89Vc80Lga3ITw/exec">',
+      '<meta name="caotun-rank-api" content="https://script.google.com/macros/s/AKfycbyS0hof3Utexc-974yJZzjSUHObWvGovzJwMvi3L_JaTy6ZVghqGpJwlYP1RkzPb7J3/exec">');
   // 完成名次：聖誕跨年特別版另外計數（ev=xmas），前 30 名到校長室領取
   rep("const PRIZE={limit:50,ev:'',redeem:'找中鼎文換小禮物',show:'把這個畫面給中鼎文看，就可以換小禮物囉。',where:'請在學校現場找中鼎文兌換',confirm:'以中鼎文現場確認為準',toast:'去找客服中鼎文換小禮物',over:'禮物已經發送完畢，謝謝你的探索！',overNote:'你已經走遍草商的每個角落，護照上的印章都還在喔。',overToast:'禮物已經發送完畢',outHead:'禮物已經發送完畢！'};",
       "const PRIZE={limit:30,ev:'xmas',redeem:'到校長室領小禮物',show:'把這個畫面帶到校長室，就可以領小禮物囉。',where:'請到校長室領取',confirm:'以校長室現場確認為準',toast:'點客服中鼎文看兌換憑證，帶到校長室領小禮物',over:'<b>不好意思，禮物已經發放完畢，謝謝參與！</b>',overNote:'你已經走遍草商的每個角落，護照上的印章都還在，祝你聖誕快樂、新年快樂！',overToast:'不好意思，禮物已經發放完畢，謝謝參與',outHead:'不好意思，禮物已經發放完畢，謝謝參與！'};");
