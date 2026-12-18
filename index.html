@@ -676,6 +676,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(-
 .av[aria-pressed="true"]::before{background:radial-gradient(circle,rgba(255,79,216,.45),transparent 70%)}
 .av:hover img,.av[aria-pressed="true"] img{transform:scale(1.1) translateY(-2px)}
 #pAva img{width:64px;height:64px;object-fit:contain;display:block;flex:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,#9ef8ff,#c9b8ff)}
+/* building pins: own marker, separate from department labels */
+.bt.gate{z-index:1500;display:inline-flex;align-items:center;gap:5px;font-family:var(--f-display);font-weight:900;font-size:12px;letter-spacing:.12em;padding:3px 8px;margin-top:-10px}
+.bt.gate::before{content:"";width:10px;height:10px;flex:none;background:currentColor;clip-path:polygon(50% 0,100% 42%,86% 42%,86% 100%,14% 100%,14% 42%,0 42%)}
+.bt.gate::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:10px;margin-left:-1px;background:currentColor;opacity:.75}
+@media (max-width:760px){
+  .bl{flex-direction:row;gap:3px}
+  .bl .nm{font-size:12px;padding:3px 6px;letter-spacing:.03em}
+  .bl .mk{width:20px;height:22px;font-size:11px;animation:none}
+  .bt{font-size:10px;padding:2px 6px}
+  .bt.gate{font-size:10.5px;letter-spacing:.06em;padding:2px 6px}
+  .bt.road,.bt.off{display:none}
+  .npcTag b,.npcTag span{font-size:11px}
+}
 @media (max-width:760px){
   #brand h1{font-size:22px}
   #start{overflow:auto}
@@ -1270,7 +1283,7 @@ function buildCampus(){
   courtyard('yi',{right:'data',left:'biz',back:'acct'});
   courtyard('xue',{right:'night',back:'life'});
   TAGS.push({name:'司令台',x:-5.9,y:3.4,z:0,land:true});
-  for(const k of ['gong','jiao','yi','xue']){ const c=PLAN[k]; TAGS.push({name:c.name,x:c.cx,y:7.4,z:c.cz+c.face*(c.D/2-1.8),gate:true}); }
+  for(const k of ['gong','jiao','yi','xue']){ const c=PLAN[k]; TAGS.push({name:c.name,x:c.cx,y:3.2,z:c.cz+c.face*(c.D/2-1.8),gate:true}); }
   // props that tell each part's story
   { const p=PARTS.gong.root; // CNC lathe + gear outside 機械科 wing, water tower outside 配管科 wing
     const l=new THREE.Group(); l.position.set(12.2,0,11.2); p.add(l); box(l,1.6,.5,.55,'#4f6274'); box(l,.45,.45,.5,'#5f7a94',-.55,.5,0); const ch=add(geo('chuck',()=>new THREE.CylinderGeometry(.2,.2,.16,12)),'#cfd6dd',l,-.27,.75,0); ch.rotation.z=Math.PI/2; anim.push((t,dt)=>{ ch.rotation.x+=dt*12; });
@@ -1467,8 +1480,8 @@ function buildWorld(){
     add(new THREE.CylinderGeometry(.03,.03,4.2,6),'#ff4f6d',pit,0,3.0,-.2).rotation.z=Math.PI/2;
     box(pit,.6,.18,1,'#ffffff',0,0,.6);
     const pole=add(new THREE.CylinderGeometry(.03,.03,3.6,6),'#3cbf55',pit,-3,1.1,3.2); pole.rotation.z=1.25; }
-  TAGS.push({name:'撐竿跳場',x:18.5,y:6,z:-70,world:true,land:true});
-  TAGS.push({name:'中投快速道路',x:40,y:12,z:EXPZ(40),world:true,land:true});
+  TAGS.push({name:'撐竿跳場',x:18.5,y:6,z:-70,world:true,land:true,off:true});
+  TAGS.push({name:'中投快速道路',x:40,y:12,z:EXPZ(40),world:true,land:true,off:true});
 
   // ---------- traffic ----------
   const bus=()=>{ const g=new THREE.Group(); box(g,5.2,1.7,1.9,'#ffd23f',0,.25,0); box(g,4.6,.6,1.95,M('#4fb6e6',{roughness:.2}),.1,1.05,0); box(g,5.25,.25,1.95,'#3cbf55',0,.55,0); for(const x of [-1.7,1.7]) for(const z of [-.95,.95]){ const w=add(geo('wheel',()=>new THREE.CylinderGeometry(.22,.22,.18,10)),'#333',g,x,.22,z); w.rotation.x=Math.PI/2; } return g; };
@@ -1868,10 +1881,12 @@ const selRing=new THREE.Mesh(new THREE.RingGeometry(1,1.18,40).rotateX(-Math.PI/
 const labelEls={}; let meEl=null, npcEl=null;
 function buildLabels(){
   for(const q of Q){ if(!B[q.id]) continue; const b=document.createElement('button'); b.className='bl'; b.type='button'; b.setAttribute('aria-label',q.name+'，點選探索');
-    b.innerHTML=`<span class="mk">!</span><span class="nm">${q.bld?`<small>${q.bld}</small>`:''}${q.name}</span>`; b.addEventListener('click',()=>select(q.id,true)); labelsEl.appendChild(b); labelEls[q.id]=b; }
+    b.innerHTML=`<span class="mk">!</span><span class="nm">${q.name}</span>`; b.addEventListener('click',()=>select(q.id,true)); labelsEl.appendChild(b); labelEls[q.id]=b; }
   meEl=document.createElement('div'); meEl.className='me'; meEl.style.visibility='hidden'; labelsEl.appendChild(meEl);
   npcEl=document.createElement('button'); npcEl.type='button'; npcEl.className='npcTag'; npcEl.innerHTML='<b>客服</b><span>中鼎文</span>'; npcEl.setAttribute('aria-label','客服 中鼎文：集滿金幣可以換小禮物'); npcEl.addEventListener('click',openNPC); labelsEl.appendChild(npcEl);
-  for(const t of TAGS){ if(!t.world){ const [x,z]=T2W(t.x,t.z); t.x=x; t.z=z; t.world=true; } const el=document.createElement('div'); el.className='bt'+(t.gate?' gate':'')+(t.land?' land':'')+(t.road?' road':''); el.textContent=t.name; labelsEl.appendChild(el); t.el=el; }
+  for(const q of Q){ const b=B[q.id]; if(!b||!q.bld||!/樓$/.test(q.bld)||TAGS.some(t=>t.name===q.bld)) continue;
+    TAGS.push({name:q.bld,x:b.c.x+b.dir.x*3,y:Math.max(2.4,b.top*.35),z:b.c.z+b.dir.z*3,world:true,gate:true}); }
+  for(const t of TAGS){ if(!t.world){ const [x,z]=T2W(t.x,t.z); t.x=x; t.z=z; t.world=true; } const el=document.createElement('div'); el.className='bt'+(t.gate?' gate':'')+(t.land?' land':'')+(t.road?' road':'')+(t.off?' off':''); el.textContent=t.name; labelsEl.appendChild(el); t.el=el; }
 }
 function refreshLabels(){ for(const id in labelEls){ const d=isDone(id); labelEls[id].classList.toggle('done',d); labelEls[id].querySelector('.mk').textContent=d?'✓':'!'; } if(meEl) meEl.textContent=ST.name?ST.name:'你'; }
 const v3=new THREE.Vector3();
@@ -1879,7 +1894,8 @@ function project(x,y,z){ v3.set(x,y,z).project(camera); return [(v3.x*.5+.5)*can
 function updateLabels(){
   for(const id in labelEls){ const el=labelEls[id], b=B[id]; const [x,y,z]=project(b.c.x,b.top+.4,b.c.z); if(z>1){ el.style.visibility='hidden'; continue; } el.style.visibility='visible'; el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; el.style.zIndex=String(1000-Math.round(z*900)); }
   const camD=controls?camera.position.distanceTo(controls.target):100;
-  for(const t of TAGS){ const [x,y,z]=project(t.x,t.y,t.z); const show=z<1&&(t.gate||t.land||t.road||camD<90); t.el.style.visibility=show?'visible':'hidden'; if(show) t.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; }
+  for(const t of TAGS){ const [x,y,z]=project(t.x,t.y,t.z); let show=z<1&&(t.gate||t.land||t.road||camD<90);
+    t.el.style.visibility=show?'visible':'hidden'; if(show) t.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; }
   if(npc&&npcEl){ const p=npc.g.position; const [x,y,z]=project(p.x,p.y+2.35,p.z); npcEl.style.visibility=z>1?'hidden':'visible'; npcEl.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; npcEl.style.zIndex=String(1100-Math.round(z*900)); }
   if(player&&meEl){ const p=player.mesh.position; const [x,y,z]=project(p.x,p.y+2.1,p.z); meEl.style.visibility=z>1?'hidden':'visible'; meEl.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; }
   for(const s of students){ if(!s.bubble) continue; const p=s.mesh.position; const [x,y,z]=project(p.x,p.y+1.5,p.z); s.bubble.style.visibility=z>1?'hidden':'visible'; s.bubble.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`; }
@@ -1891,7 +1907,8 @@ function flyBuilding(id){ const b=B[id]; const narrow=canvas.clientWidth<760;
   const t=new THREE.Vector3(b.c.x,Math.min(b.top*.4,3),b.c.z); const dist=narrow?36:30; const p=t.clone().addScaledVector(d,dist); p.y=narrow?30:21;
   if(!narrow){ t.addScaledVector(right,6.5); p.addScaledVector(right,6.5); } else { t.y-=4; }
   flyTo(p,t); }
-function home(){ const narrow=canvas.clientWidth<760; flyTo(narrow?new THREE.Vector3(-10,190,205):HOME.pos.clone(),HOME.target.clone()); }
+const MHOME=[-4,128,138]; // 手機總覽：比電腦版近，讓校園填滿螢幕寬度、標籤不擠
+function home(){ const narrow=canvas.clientWidth<760; flyTo(narrow?new THREE.Vector3(...MHOME):HOME.pos.clone(),HOME.target.clone()); }
 const ray=new THREE.Raycaster(), ndc=new THREE.Vector2(); let downAt=null;
 function rayAt(cx,cy,objs){ const r=canvas.getBoundingClientRect(); ndc.set(((cx-r.left)/r.width)*2-1,-((cy-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera); return ray.intersectObjects(objs,false)[0]; }
 canvas.addEventListener('pointerdown',e=>{ downAt=[e.clientX,e.clientY]; });
@@ -2160,7 +2177,7 @@ if(window.__pick) ST.avatar=window.__pick;
 buildCampus(); buildLabels(); refreshLabels(); renderTasks(); renderAvatars();
 makeNPC(); for(const h of HOMES) addStudent(h); for(let i=0;i<4;i++) addStudent(pick(Object.keys(N).filter(k=>!(k in WNODE))));
 startDemo(); poll();
-if(renderer){ new ResizeObserver(resize).observe(canvas); resize(); if(canvas.clientWidth<760) camera.position.set(-10,190,205); if(controls){ controls.autoRotate=!reduceMotion; controls.autoRotateSpeed=.5; } requestAnimationFrame(frame); }
+if(renderer){ new ResizeObserver(resize).observe(canvas); resize(); if(canvas.clientWidth<760) camera.position.set(...MHOME); if(controls){ controls.autoRotate=!reduceMotion; controls.autoRotateSpeed=.5; } requestAnimationFrame(frame); }
 window.__ready=true;
 if(window.__queued){ const b=document.getElementById(window.__queued); b.disabled=false; b.innerHTML=b.dataset.txt; b.click(); }
 </script>
