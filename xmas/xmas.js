@@ -101,10 +101,9 @@
   { const el=document.createElement('div'); el.id='xmSnow'; el.setAttribute('aria-hidden','true'); let h='';
     for(let i=0;i<(reduceMotion?0:28);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
     el.innerHTML=h; document.body.appendChild(el); }
-  // 開場：前 30 名小禮物，顯示目前完成人數（聖誕跨年特別版另外計數）
+  // 開場：前 30 名小禮物的邀請（不顯示計數）
   { const el=document.getElementById('xmGift');
     const base=`完成全部 ${Q.length} 個任務，前 <b>${PRIZE_LIMIT}</b> 名可到<b>校長室</b>領小禮物`;
     if(el){ el.innerHTML=base;
-      rankCall({}).then(st=>{ if(!st||!st.ok||typeof st.finished!=='number') return;
-        el.innerHTML=base+`<small>已有 ${st.finished} 人完成 · ${st.left>0?`小禮物還剩 ${st.left} 份`:'不好意思，禮物已經發放完畢，謝謝參與'}</small>`; }); } }
+    } } // 開場不顯示完成人數與剩餘份數；名次在完成全部任務後點中鼎文才看得到
 }

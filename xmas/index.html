@@ -1960,11 +1960,7 @@ async function openNPC(){
     else npcView({msg:`<b>你已經集滿 ${Q.length} 枚金幣！</b><br>${PRIZE.show}`,proof:proofHTML(null),note:`目前查不到名次，小禮物（前 ${PRIZE_LIMIT} 名）${PRIZE.confirm}。${RANK_API?'過一會兒再點中鼎文會再試一次。':''}`});
     return;
   }
-  keepGoing(`小禮物限量前 ${PRIZE_LIMIT} 名。`);
-  const st=await rankCall({}); if(st&&st.finished==null&&st.claimed!=null) st.finished=st.claimed; if(st&&st.ok==null&&typeof st.left==='number') st.ok=true;
-  if($('#npc').hidden||!st||!st.ok) return;
-  if(st.left<=0) npcView({msg:`<b>${PRIZE.outHead}</b><br>已經有 ${st.finished} 人完成探索。你還是可以繼續收集金幣，集滿後會顯示你是第幾名。`,note:baseNote});
-  else keepGoing(`已經有 ${st.finished} 人完成，小禮物還剩 <b>${st.left}</b> 份。`);
+  keepGoing('集滿後再來找我，就會告訴你是第幾名。'); // 完成前不顯示完成人數與剩餘份數
 }
 
 /* =====================================================================
@@ -2150,7 +2146,7 @@ function winGame(id){
   const q=QI[id]; const fresh=!isDone(id);
   const line=q.kind==='dept'?'你認識了這個科別！':'你發現了校園生活！';
   $('#gBody').innerHTML=`<div class="win"><div class="bigcoin">${q.short}</div><h3>${line}</h3><p>${fresh?`<b>${esc(q.name)}</b> 的印章蓋上護照了，獲得金幣一枚。`:'這枚金幣之前已經收過囉，再挑戰其他建築吧！'}</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn main" id="collect">${fresh?'收下金幣':'好的'}</button></div></div>`;
-  $('#collect').onclick=()=>{ $('#game').hidden=true; if(fresh){ ST.done.push(id); save(); if(ST.done.length===Q.length) setTimeout(async()=>{ const r=await getRank(); toast(r&&r.rank?(r.rank<=PRIZE_LIMIT?`金幣集滿了！你是第 ${r.rank} 名，${PRIZE.toast}`:`金幣集滿了！你是第 ${r.rank} 名，${PRIZE.overToast}`):'金幣集滿了！去找騎滑板車的客服中鼎文'); },2600); flyCoin(); coinPop(id); refreshLabels(); renderTasks(); renderCard(); const dn=DEPTS.filter(d=>isDone(d.id)).length; if(q.kind==='dept'&&dn===DEPTS.length) setTimeout(()=>{ toast(`${DEPTS.length} 個科別都認識了！打開護照領取探索證書`); openPass(); },1600); } };
+  $('#collect').onclick=()=>{ $('#game').hidden=true; if(fresh){ ST.done.push(id); save(); if(ST.done.length===Q.length) setTimeout(async()=>{ await getRank(); toast('金幣集滿了！快去點騎滑板車的客服中鼎文，看看你是第幾名'); },2600); /* 名次在完成當下登記（排序不變），只在點中鼎文時顯示 */ flyCoin(); coinPop(id); refreshLabels(); renderTasks(); renderCard(); const dn=DEPTS.filter(d=>isDone(d.id)).length; if(q.kind==='dept'&&dn===DEPTS.length) setTimeout(()=>{ toast(`${DEPTS.length} 個科別都認識了！打開護照領取探索證書`); openPass(); },1600); } };
 }
 function openIntro(id){
   const q=QI[id], I=DEPT_INTRO[id]; if(!I) return;
@@ -2390,12 +2386,11 @@ if(window.__queued){ const b=document.getElementById(window.__queued); b.disable
   { const el=document.createElement('div'); el.id='xmSnow'; el.setAttribute('aria-hidden','true'); let h='';
     for(let i=0;i<(reduceMotion?0:28);i++){ const r=Math.random; h+=`<i style="left:${(r()*100).toFixed(1)}%;--d:${(9+r()*10).toFixed(1)}s;--w:${(-r()*18).toFixed(1)}s;--x:${(r()*8-4).toFixed(1)}vh;--o:${(.5+r()*.45).toFixed(2)};--s:${(3+r()*6).toFixed(1)}px"></i>`; }
     el.innerHTML=h; document.body.appendChild(el); }
-  // 開場：前 30 名小禮物，顯示目前完成人數（聖誕跨年特別版另外計數）
+  // 開場：前 30 名小禮物的邀請（不顯示計數）
   { const el=document.getElementById('xmGift');
     const base=`完成全部 ${Q.length} 個任務，前 <b>${PRIZE_LIMIT}</b> 名可到<b>校長室</b>領小禮物`;
     if(el){ el.innerHTML=base;
-      rankCall({}).then(st=>{ if(!st||!st.ok||typeof st.finished!=='number') return;
-        el.innerHTML=base+`<small>已有 ${st.finished} 人完成 · ${st.left>0?`小禮物還剩 ${st.left} 份`:'不好意思，禮物已經發放完畢，謝謝參與'}</small>`; }); } }
+    } } // 開場不顯示完成人數與剩餘份數；名次在完成全部任務後點中鼎文才看得到
 }
 </script>
 
