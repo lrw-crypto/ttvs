@@ -2204,6 +2204,37 @@ function mergeMeshes(list,mt,useUV,vc,relOf){
   if(U) mg.setAttribute('uv',new THREE.BufferAttribute(U,2)); if(Cc) mg.setAttribute('color',new THREE.BufferAttribute(Cc,3));
   mg.setIndex(new THREE.BufferAttribute(I,1)); mg.computeBoundingSphere(); mg.computeBoundingBox();
   const mesh=new THREE.Mesh(mg,mt); mesh.matrixAutoUpdate=false; mesh.updateMatrix(); return mesh; }
+// 角色合併：一個角色一個網格（單色零件），部位動作交給著色器
+const FIG_PARTS=6;
+function figMaterials(src,partU){
+  const hook=sh=>{ sh.uniforms.partM=partU; sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute float aPart;\nuniform mat4 partM['+FIG_PARTS+'];')
+    .replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\nobjectNormal=normalize(mat3(partM[int(aPart+.5)])*objectNormal);')
+    .replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed=(partM[int(aPart+.5)]*vec4(transformed,1.)).xyz;'); };
+  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:src.roughness,metalness:src.metalness,side:src.side,flatShading:src.flatShading});
+  m.onBeforeCompile=hook; m.customProgramCacheKey=()=>'fig';
+  const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking}); d.onBeforeCompile=hook; d.customProgramCacheKey=()=>'figd';
+  return [m,d]; }
+function mergeFigure(f,moved,classify,okMesh,pickSet){
+  const parts=[f,f.userData.legs[0],f.userData.legs[1],f.userData.arms[0],f.userData.arms[1],f.userData.head];
+  if(parts.some(p=>!p)) return [0,0];
+  f.updateMatrixWorld(true); const inv=new THREE.Matrix4(), byKey=new Map();
+  f.traverse(m=>{ if(!okMesh(m)||m.children.length||moved.has(m)) return; const c=classify(m); if(!c||!c.vc) return;
+    let pi=-1; for(let n=m.parent;n;n=n.parent){ const i=parts.indexOf(n); if(i>=0){ pi=i; break; } if(moved.has(n)||n===f) break; }
+    if(pi<0) return; for(let n=m;n!==parts[pi];n=n.parent) if(n!==m&&moved.has(n)) return;
+    const k=c.k+'|'+m.castShadow+'|'+m.receiveShadow; let e=byKey.get(k); if(!e){ e={c,cast:m.castShadow,recv:m.receiveShadow,list:[]}; byKey.set(k,e); } e.list.push([m,pi]); });
+  let merged=0, made=0;
+  for(const e of byKey.values()){ if(e.list.length<2) continue;
+    inv.copy(f.matrixWorld).invert(); const rels=new Map(); for(const [m] of e.list) rels.set(m,new THREE.Matrix4().multiplyMatrices(inv,m.matrixWorld)); // 存「合併當下」姿勢（點選、可見範圍都正確）
+    const mesh=mergeMeshes(e.list.map(x=>x[0]),null,false,true,m=>rels.get(m));
+    const g=mesh.geometry, ap=new Float32Array(g.attributes.position.count); let vo=0;
+    for(const [m,pi] of e.list){ const n=m.geometry.attributes.position.count; ap.fill(pi,vo,vo+n); vo+=n; }
+    g.setAttribute('aPart',new THREE.BufferAttribute(ap,1)); g.boundingSphere.radius+=.4;
+    const partU={value:parts.map(()=>new THREE.Matrix4())}, rest=parts.map(p=>p.matrix.clone().invert());
+    const [mt,dm]=figMaterials(e.c.mt,partU); mesh.material=mt; mesh.customDepthMaterial=dm; mesh.castShadow=e.cast; mesh.receiveShadow=e.recv;
+    mesh.onBeforeRender=()=>{ for(let i=1;i<FIG_PARTS;i++) partU.value[i].multiplyMatrices(parts[i].matrix,rest[i]); }; // 部位相對合併當下的轉動
+    if(e.list.some(x=>x[0].userData.npc)){ mesh.userData.npc=true; pickSet.add(mesh); }
+    f.add(mesh); for(const [m] of e.list){ m.parent.remove(m); pickSet.delete(m); } merged+=e.list.length; made++; }
+  return [merged,made]; }
 function batchStatic(snap){
   const t0=performance.now(), moved=new Set(), changed=new Set();
   scene.traverse(o=>{ const a=snap.o2.get(o); if(!a||!o.position.equals(a.p)||!o.quaternion.equals(a.q)||!o.scale.equals(a.s)||o.visible!==a.v||o.material!==a.m) moved.add(o); });
@@ -2230,16 +2261,10 @@ function batchStatic(snap){
     const mesh=mergeMeshes(e.list,e.mt,e.uv,e.vc,o=>rel.multiplyMatrices(inv,o.matrixWorld)); mesh.castShadow=e.cast; mesh.receiveShadow=e.recv;
     const id=roots.get(e.root); if(id){ mesh.userData.q=id; pickSet.add(mesh); }
     e.root.add(mesh); for(const o of e.list){ o.parent.remove(o); pickSet.delete(o); } before+=e.list.length; after++; }
-  // 角色：四肢、頭各自會轉，同一部位裡的零件彼此不動 → 每個部位合併（單色零件共用頂點色材質）
-  const figs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.dyn) figs.push(o); });
-  for(const f of figs){ const nodes=[]; f.traverse(n=>{ if(!n.isMesh) nodes.push(n); });
-    for(const n of nodes){ const by=new Map();
-      for(const c of n.children){ if(!okMesh(c)||c.children.length||moved.has(c)) continue; const cl=classify(c); if(!cl) continue;
-        const k=cl.k+'|'+c.castShadow+'|'+c.receiveShadow; let e=by.get(k); if(!e){ e={...cl,list:[]}; by.set(k,e); } e.list.push(c); }
-      for(const e of by.values()){ if(e.list.length<2) continue; for(const c of e.list) c.updateMatrix();
-        const mesh=mergeMeshes(e.list,e.mt,e.uv,e.vc,c=>c.matrix); mesh.castShadow=e.list[0].castShadow; mesh.receiveShadow=e.list[0].receiveShadow;
-        if(e.list.some(c=>c.userData.npc)){ mesh.userData.npc=true; pickSet.add(mesh); }
-        n.add(mesh); for(const c of e.list){ n.remove(c); pickSet.delete(c); } before+=e.list.length; after++; } } }
+  // 角色：整個人合成「一個」網格。每個頂點記住屬於哪個部位（身體／左右腳／左右手／頭），
+  // 著色器用六個部位矩陣把它擺到位，所以走路、揮手、點頭的動作完全照舊，但一個角色只畫一次。
+  const figs=[]; scene.traverse(o=>{ if(o.userData&&o.userData.dyn&&o.userData.legs) figs.push(o); });
+  for(const f of figs){ const r=mergeFigure(f,moved,classify,okMesh,pickSet); before+=r[0]; after+=r[1]; }
   pickables.length=0; for(const o of pickSet) pickables.push(o);
   renderer.shadowMap.needsUpdate=true;
   BATCH.stats={merged:before,into:after,ms:Math.round(performance.now()-t0)};
