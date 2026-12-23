@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "sourceCommit": "24144b62c9fcec511c20f514d2f312bb627a5799",
+  "sourceCommit": "13956a6b20d90d029f6887e2a1e3c7f60a0af938",
   "files": {
     "explore/index.html": "5ff46f007ee17acd1395c39be6f8d62ab0fab3494bbb2bcdfd06a5aaccd6f271",
-    "index.html": "915c8fc8008cff195bc3894dd3c8ca65e11fb21b6c2ea62a3c50836ee8990e41",
+    "index.html": "dc86ec2b195f94bc7f3a6836ec782ae30b527e44aa6dc9651398a1e95567d166",
     "media/biz/achieve.png": "ff4437eb2b7985c3ee8ee799d52ac75f928732f1450b95efe510d78ee2bbcfd5",
     "media/biz/comp-1.jpg": "39a7eee938c55d9280570a8487e1470566538e6120dec3b3ac62d29fb3a00b82",
     "media/biz/comp-2.jpg": "1020703c22933e3d8ccb5508944e03393924586b5bb38f58c91c4ddd389c5062",
@@ -76,6 +76,6 @@
     "media/data/visit-2.jpg": "22073cbabaf8b95fcd38582bc1e2a267ac28ae9519416d6ff4eaa5562663a35a",
     "media/data/works.jpg": "06364e0b1ebe1e3b01e44ecb8490d5951d50dadac577728d3f2c71d48f5005b7",
     "media/npc/zhongdingwen.jpg": "83d16d723f1356dafeb47685c793b48d7c9f1820958ba5711773ca7e6fe296d3",
-    "xmas/index.html": "86fdef7d0ec7ba00e36e7645f8e02e09a65e96a016bbfa55fb6a36fa48a6408b"
+    "xmas/index.html": "a8c14b335632cac703c6c2fa9abd65e698d604c87139cde8cb901f5ab697def6"
   }
 }
