@@ -66,7 +66,7 @@ export async function makeXmas() {
   rep("pick(['#74c844','#86d356','#6cbd3c','#98dc68','#a6e070'])", "pick(['#e9f0f8','#f3f7fc','#e2eaf4','#f7fafd','#dfe7f2'])");
   rep("'rgba(60,110,40,.18)'", "'rgba(120,140,175,.16)'");
   rep("roof:'#4b525b', roofDark:'#40474f'", "roof:'#e9eff7', roofDark:'#cbd5e3'");
-  rep("sph(g,.55,col,-.35,1.7,-.2,9);\n", "sph(g,.55,col,-.35,1.7,-.2,9); sph(g,.5,'#f7faff',.08,2.02,.06,9);\n");
+  rep("sph(g,.55,lm,-.35,1.7,-.2,9);\n", "sph(g,.55,lm,-.35,1.7,-.2,9); sph(g,.5,treeMat('#f7faff'),.08,2.02,.06,9);\n");
   rep("new THREE.PointsMaterial({size:1.1,map:spr,vertexColors:true,transparent:true,opacity:.9,depthWrite:false,blending:THREE.AdditiveBlending,fog:false})",
       "new THREE.PointsMaterial({size:2.3,map:spr,vertexColors:true,transparent:true,opacity:.95,depthWrite:false,fog:false})");
   // 效能：解析度上限 1.5 倍（手機比較不卡）
